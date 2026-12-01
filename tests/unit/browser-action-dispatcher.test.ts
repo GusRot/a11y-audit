@@ -563,6 +563,7 @@ function createCapabilities() {
     evaluate: vi.fn(async () => '<button>Target</button>'),
     ariaSnapshot: vi.fn(async () => '- button "Target"'),
     screenshot: vi.fn(async () => Buffer.from('element image')),
+    count: vi.fn(async () => 1),
   };
   // Partial Playwright test double; never used to validate protocol input.
   const target = targetMethods as unknown as Locator;

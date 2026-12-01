@@ -4,7 +4,6 @@ import {
   deriveFindingStatus,
   findingStatusRequiresHumanReview,
   isConfirmedFindingStatus,
-  type FindingDisposition,
   type FindingStatus,
 } from '../../src/findings/index.js';
 
@@ -40,17 +39,5 @@ describe('finding status policy', () => {
     expect(statuses.filter(findingStatusRequiresHumanReview)).toEqual([
       'requires_human_review',
     ]);
-  });
-
-  it('does not provide a passed disposition', () => {
-    const supported: readonly FindingDisposition['kind'][] = [
-      'confirmed',
-      'requires_human_review',
-      'environment_blocked',
-      'out_of_scope',
-      'not_reproduced',
-    ];
-
-    expect(supported).not.toContain('passed');
   });
 });

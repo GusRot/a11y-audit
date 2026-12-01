@@ -11,7 +11,10 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import type { PreparedRunConfiguration } from '../../src/cli/run-command.js';
 import type { EvidenceRecord } from '../../src/evidence/index.js';
-import type { ProtocolDefinition } from '../../src/protocol/index.js';
+import {
+  loadProtocol,
+  type ProtocolDefinition,
+} from '../../src/protocol/index.js';
 import { executePreparedBrowserAudit } from '../../src/run/index.js';
 
 const chromiumInstalled = existsSync(chromium.executablePath());
@@ -136,6 +139,33 @@ describe.skipIf(!chromiumInstalled)('safe complete ecommerce journey', () => {
     expect(finalDom).toContain('Place order');
     expect(finalDom).not.toContain('data-purchase-submitted');
   });
+  it('runs the shipped full-flow protocol to the end on the native fixture', async () => {
+    const outputDirectory = await mkdtemp(join(tmpdir(), 'a11y-full-flow-'));
+    directories.push(outputDirectory);
+    const shipped = await loadProtocol(
+      fileURLToPath(
+        new URL('../../protocols/ecommerce-full-flow.yaml', import.meta.url),
+      ),
+      { environment: { AUDIT_BASE_URL: origin } },
+    );
+    const result = await executePreparedBrowserAudit({
+      ...configuration(origin, outputDirectory),
+      protocolPath: 'protocols/ecommerce-full-flow.yaml',
+      protocol: shipped,
+    });
+
+    // Two visible <main> elements at checkout used to abort capture_dom, and
+    // a native select already on its last option was reported as inoperable.
+    expect(result.tests.map((test) => test.status)).toEqual([
+      'completed',
+      'completed',
+    ]);
+    expect(
+      result.findings.filter((finding) =>
+        finding.title.includes('product_selector'),
+      ),
+    ).toEqual([]);
+  }, 60_000);
 });
 
 async function readArtifact(

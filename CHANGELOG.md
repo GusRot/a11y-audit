@@ -2,6 +2,20 @@
 
 As mudanças relevantes do projeto são registradas neste arquivo. O projeto segue versionamento semântico a partir das candidatas anteriores à versão 1.0.
 
+## Não publicado
+
+### Corrigido
+
+- falhas de teste registram em `run.json` (`error.detail`) e no terminal um diagnóstico sanitizado dos erros da própria ferramenta; erros genéricos continuam sem detalhe;
+- ações de observação (`capture_dom`, `capture_accessibility_tree`, screenshot de elemento) usam o primeiro elemento visível quando o seletor corresponde a vários, em vez de abortar o teste;
+- `select` nativo já na última opção deixava de ser marcado como inoperável por teclado; a seleção original é restaurada após a verificação;
+- números longos só são redigidos como cartão quando passam no dígito verificador (Luhn), preservando timestamps em caminhos.
+
+### Alterado
+
+- `npm run demo` usa o CLI compilado e uma loja com seis barreiras cobrindo as cinco categorias da pesquisa;
+- remoção de testes duplicados ou sem valor e teste de integração para o protocolo `ecommerce-full-flow.yaml` completo.
+
 ## 1.1.0 — 2026-12-01
 
 ### Adicionado

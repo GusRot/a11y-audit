@@ -364,7 +364,8 @@
                     "policy_blocked"
                   ]
                 },
-                "message": { "$ref": "#/$defs/non_empty_string" }
+                "message": { "$ref": "#/$defs/non_empty_string" },
+                "detail": { "$ref": "#/$defs/non_empty_string" }
               }
             }
           }

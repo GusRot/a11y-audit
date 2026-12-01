@@ -119,6 +119,10 @@ export class TransactionalComponentTester {
       candidate.kind === 'pagination' && this.#page.url() !== before.url
         ? { ...before, url: this.#page.url() }
         : await snapshot(this.#page, candidate.locator);
+    if (before.nativeSelect && before.value !== after.value) {
+      // Restore the option chosen earlier in the journey.
+      await candidate.locator.selectOption(before.value);
+    }
     const liveAfter = await liveRegionText(this.#page);
     return {
       kind: candidate.kind,
@@ -152,6 +156,7 @@ interface ComponentSnapshot {
   readonly selected: string;
   readonly current: string;
   readonly text: string;
+  readonly nativeSelect: boolean;
 }
 
 async function discoverCandidates(page: Page): Promise<Candidate[]> {
@@ -218,7 +223,17 @@ function operationKeys(
   locator: Locator,
 ): readonly Promise<string>[] {
   if (kind === 'sort' || kind === 'product_selector') {
-    return [Promise.resolve('ArrowDown')];
+    // A native select already on its last option (e.g. chosen earlier in
+    // the journey) cannot move down; ArrowUp proves operability instead.
+    return [
+      locator.evaluate((element) =>
+        element instanceof HTMLSelectElement &&
+        element.options.length > 1 &&
+        element.selectedIndex === element.options.length - 1
+          ? 'ArrowUp'
+          : 'ArrowDown',
+      ),
+    ];
   }
   if (kind === 'quantity') return [Promise.resolve('ArrowUp')];
   return [
@@ -248,6 +263,7 @@ async function snapshot(
       selected: element.getAttribute('aria-selected') ?? '',
       current: element.getAttribute('aria-current') ?? '',
       text: element.textContent?.replace(/\s+/g, ' ').trim() ?? '',
+      nativeSelect: element instanceof HTMLSelectElement,
     }),
     page.url(),
   );
@@ -263,6 +279,8 @@ function hasAccessibleState(
 ): boolean {
   if (kind === 'filter') return snapshot.expanded !== '';
   if (kind === 'carousel' || kind === 'pagination') return true;
+  // Native selects always expose their selected option to assistive tech.
+  if (snapshot.nativeSelect) return true;
   return (
     snapshot.value !== '' || snapshot.selected !== '' || snapshot.current !== ''
   );

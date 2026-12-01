@@ -588,6 +588,15 @@ function formatRunResult(
     `Report SARIF: ${safePath(reportPaths.sarif)}`,
     `Manual AT JSON: ${safePath(reportPaths.manualAtJson)}`,
     `Manual AT Markdown: ${safePath(reportPaths.manualAtMarkdown)}`,
+    ...result.tests.flatMap((test) =>
+      test.status === 'failed'
+        ? [
+            `Falha em ${test.testId}: ${test.error.code}${
+              test.error.detail === undefined ? '' : ` (${test.error.detail})`
+            }`,
+          ]
+        : [],
+    ),
   ].join('\n');
 }
 

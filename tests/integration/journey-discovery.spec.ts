@@ -1,6 +1,8 @@
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
+import { existsSync } from 'node:fs';
+
 import { chromium } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
@@ -12,7 +14,9 @@ import {
 import { ProductVariantSelector } from '../../src/browser/index.js';
 import { OpenAIReviewRequiredError } from '../../src/evaluation/index.js';
 
-describe('journey discovery', () => {
+const chromiumInstalled = existsSync(chromium.executablePath());
+
+describe.skipIf(!chromiumInstalled)('journey discovery', () => {
   let server: Server;
   let origin: string;
 

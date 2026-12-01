@@ -8,6 +8,7 @@ import type {
   JourneyDefinition,
   ProtocolDefinition,
 } from '../protocol/types.js';
+import { redactSensitiveText } from '../privacy/redactor.js';
 import type { EnvironmentBlockReason } from './environment-block.js';
 
 export const AUDIT_RUN_STATUSES = [
@@ -95,6 +96,8 @@ export interface FailedAuditTestRun extends BaseAuditTestRun {
     readonly code:
       'execution_error' | 'invalid_executor_output' | 'policy_blocked';
     readonly message: string;
+    /** Sanitized summary of the underlying error chain, for diagnosis. */
+    readonly detail?: string;
   };
 }
 
@@ -191,6 +194,7 @@ export async function orchestrateAudit(
       }
 
       failed = true;
+      const detail = invalidOutput ? undefined : describeErrorChain(error);
       testResults.push({
         testId: test.id,
         sequence,
@@ -198,6 +202,7 @@ export async function orchestrateAudit(
         startedAt: testStartedAt,
         finishedAt: now().toISOString(),
         error: {
+          ...(detail === undefined ? {} : { detail }),
           code: invalidOutput
             ? 'invalid_executor_output'
             : policyBlocked
@@ -370,4 +375,48 @@ function sameValues(
   if (left.length !== right.length) return false;
   const rightValues = new Set(right);
   return left.every((value) => rightValues.has(value));
+}
+
+const MAX_ERROR_DETAIL_LENGTH = 600;
+const MAX_ERROR_CHAIN_DEPTH = 4;
+
+/**
+ * Summarizes a coded tool error and its causes as a single redacted line.
+ * Only the first line of each message is kept, so stacks and DOM dumps never
+ * reach the manifest.
+ */
+export function describeErrorChain(error: unknown): string | undefined {
+  // Only the tool's own coded errors are described. Arbitrary errors may
+  // carry page content or secrets and stay undisclosed.
+  if (
+    !(error instanceof Error) ||
+    typeof (error as { readonly code?: unknown }).code !== 'string'
+  ) {
+    return undefined;
+  }
+  const parts: string[] = [
+    `[${(error as unknown as { readonly code: string }).code}]`,
+  ];
+  let current: unknown = error;
+  for (
+    let depth = 0;
+    depth < MAX_ERROR_CHAIN_DEPTH && current !== undefined;
+    depth++
+  ) {
+    const message =
+      current instanceof Error
+        ? current.message
+        : typeof current === 'string'
+          ? current
+          : undefined;
+    const firstLine = message?.split(/\r?\n/, 1)[0]?.trim();
+    if (firstLine !== undefined && firstLine !== '') {
+      parts.push(depth === 0 ? `${parts.pop()} ${firstLine}` : firstLine);
+    }
+    current = current instanceof Error ? current.cause : undefined;
+  }
+  const joined = redactSensitiveText(parts.join(' <- ')).value;
+  return joined.length > MAX_ERROR_DETAIL_LENGTH
+    ? `${joined.slice(0, MAX_ERROR_DETAIL_LENGTH - 1)}…`
+    : joined;
 }

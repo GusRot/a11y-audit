@@ -23,12 +23,26 @@ if (address === null || typeof address === 'string') {
 }
 const url = `http://127.0.0.1:${address.port}`;
 const output = `runs/demo-${Date.now()}`;
+// Run the compiled CLI: functions serialized into the page must not carry
+// the helpers that tsx/esbuild inject when executing TypeScript directly.
+const build = spawn(
+  process.execPath,
+  ['node_modules/typescript/bin/tsc', '-p', 'tsconfig.build.json'],
+  {
+    stdio: 'inherit',
+  },
+);
+const buildExitCode = await new Promise((resolve) =>
+  build.once('exit', resolve),
+);
+if (buildExitCode !== 0) {
+  server.close();
+  throw new Error('Unable to build the CLI for the demo');
+}
 const child = spawn(
   process.execPath,
   [
-    '--import',
-    'tsx',
-    'src/cli/run.ts',
+    'dist/cli/run.js',
     'run',
     '--url',
     url,

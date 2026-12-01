@@ -65,6 +65,13 @@ describe('sensitive data redaction', () => {
     ]);
   });
 
+  it('keeps long numbers that fail the Luhn checksum, such as timestamps', () => {
+    const result = redactSensitiveText('runs/demo-1796148147793/run.json');
+
+    expect(result.value).toBe('runs/demo-1796148147793/run.json');
+    expect(result.removedFields).toEqual([]);
+  });
+
   it('sanitizes nested result URLs in JSON without changing safe URLs or rule identifiers', () => {
     const input = {
       url: 'https://store.example/?token=private-token#account',
