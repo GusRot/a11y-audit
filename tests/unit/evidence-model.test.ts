@@ -126,7 +126,7 @@ describe('evidence model', () => {
     expect(() => serializeEvidence(unsafe)).toThrow(EvidenceValidationError);
   });
 
-  it('generates opaque IDs that do not depend on audited content', () => {
+  it('generates prefixed UUIDv4 evidence IDs', () => {
     expect(createEvidenceId()).toMatch(
       /^evidence_[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
     );

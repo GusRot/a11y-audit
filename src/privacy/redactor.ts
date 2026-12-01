@@ -92,12 +92,13 @@ export function redactSensitiveText(value: string): RedactionResult<string> {
     categories,
     (match) => match.replace(/\/\/.*@/, '//[REDACTED]@'),
   );
-  redacted = replaceAndTrack(
-    redacted,
-    /\b(?:\d[ -]?){13,19}\b/g,
-    'payment_card',
-    categories,
-  );
+  redacted = redacted.replace(/\b(?:\d[ -]?){13,19}\b/g, (match) => {
+    // Require a valid Luhn checksum so timestamps and other long numeric
+    // identifiers are not mistaken for card numbers.
+    if (!passesLuhn(match.replace(/[ -]/g, ''))) return match;
+    categories.add('payment_card');
+    return REDACTED;
+  });
   redacted = replaceAndTrack(
     redacted,
     /\b(?:cpf|ssn)\s*[:=]\s*[A-Za-z0-9.-]+/gi,
@@ -244,4 +245,17 @@ function replaceAndTrack(
   });
   if (matched) removed.add(category);
   return result;
+}
+
+function passesLuhn(digits: string): boolean {
+  let sum = 0;
+  for (let index = 0; index < digits.length; index++) {
+    let digit = Number(digits[digits.length - 1 - index]);
+    if (index % 2 === 1) {
+      digit *= 2;
+      if (digit > 9) digit -= 9;
+    }
+    sum += digit;
+  }
+  return sum % 10 === 0;
 }

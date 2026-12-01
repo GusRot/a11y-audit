@@ -183,6 +183,36 @@ describe('audit orchestrator', () => {
     expect(result.finishedAt).toBe('2026-08-22T12:00:03.000Z');
   });
 
+  it('records a redacted diagnostic for coded tool errors only', async () => {
+    const protocol = loadProtocol();
+    const cause = new Error(
+      "locator.evaluate: strict mode violation: locator('main') resolved to 2 elements\n  1) <main>buyer@example.com</main>",
+    );
+    const toolError = Object.assign(
+      new Error('Browser action capture_dom failed', { cause }),
+      { code: 'browser_action_failed' },
+    );
+    const executor: AuditTestExecutor = {
+      execute: vi.fn(() => Promise.reject(toolError)),
+    };
+
+    const result = await orchestrateAudit(
+      { targetUrl: 'https://store.example/', protocol },
+      { executor, createRunId: () => 'run_failed', now: createClock() },
+    );
+
+    expect(result.tests[0]).toMatchObject({
+      status: 'failed',
+      error: {
+        code: 'execution_error',
+        message: 'Test executor failed unexpectedly',
+        detail:
+          "[browser_action_failed] Browser action capture_dom failed <- locator.evaluate: strict mode violation: locator('main') resolved to 2 elements",
+      },
+    });
+    expect(JSON.stringify(result)).not.toContain('buyer@example.com');
+  });
+
   it('records an environmental block and continues independent tests', async () => {
     const protocol = loadProtocol();
     const executor: AuditTestExecutor = {

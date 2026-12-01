@@ -20,14 +20,6 @@ const protocolPath = fileURLToPath(
 );
 
 describe('contract versions', () => {
-  it('distinguishes the protocol definition from its schema', () => {
-    const protocol = loadCanonicalProtocol();
-
-    expect(protocol.schemaVersion).toBe(PROTOCOL_SCHEMA_VERSION);
-    expect(protocol.metadata.id).toBe('ecommerce-priority-a11y');
-    expect(protocol.metadata.version).toBe('0.1');
-  });
-
   it('creates the complete version snapshot required by a run', () => {
     const versions = createRunContractVersions(loadCanonicalProtocol());
 

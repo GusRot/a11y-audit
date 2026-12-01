@@ -1,3 +1,5 @@
+import type { Locator } from 'playwright';
+
 import type { BrowserActionDefinition } from '../protocol/types.js';
 import type { BrowserActionResult } from './browser-runner.js';
 import type { ObservationCapabilities } from './browser-action-capabilities.js';
@@ -47,7 +49,7 @@ export async function executeObservationAction(
       return {
         type: action.type,
         html: await (
-          await capabilities.locator(action.target)
+          await observationTarget(capabilities, action.target)
         ).evaluate((element) => element.outerHTML),
         url: capabilities.currentUrl(),
       };
@@ -55,7 +57,7 @@ export async function executeObservationAction(
       return {
         type: action.type,
         snapshot: await (
-          await capabilities.locator(action.target ?? 'body')
+          await observationTarget(capabilities, action.target ?? 'body')
         ).ariaSnapshot(),
         url: capabilities.currentUrl(),
       };
@@ -67,7 +69,9 @@ export async function executeObservationAction(
             ? await capabilities.screenshot({
                 fullPage: action.fullPage ?? false,
               })
-            : await (await capabilities.locator(action.target)).screenshot(),
+            : await (
+                await observationTarget(capabilities, action.target)
+              ).screenshot(),
         mediaType: 'image/png',
         url: capabilities.currentUrl(),
       };
@@ -85,4 +89,19 @@ export async function executeObservationAction(
         url: capabilities.currentUrl(),
       };
   }
+}
+
+/**
+ * Read-only observations tolerate selectors that match several elements
+ * (e.g. a visible `main` plus hidden ones, which HTML allows). The first
+ * visible match is observed; interactions keep Playwright's strict mode.
+ */
+async function observationTarget(
+  capabilities: ObservationCapabilities,
+  target: string,
+): Promise<Locator> {
+  const locator = await capabilities.locator(target);
+  if ((await locator.count()) <= 1) return locator;
+  const visible = locator.filter({ visible: true });
+  return (await visible.count()) > 0 ? visible.first() : locator.first();
 }

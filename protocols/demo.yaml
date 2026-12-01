@@ -1,6 +1,6 @@
 protocol:
   id: local-mvp-demo
-  version: '0.1'
+  version: '0.2'
   name: Local MVP demonstration
   scope:
     platform: web
@@ -17,17 +17,92 @@ journey:
   stages: [homepage]
   stop_before: [place_order, confirm_purchase, submit_payment]
 tests:
-  - id: demo-semantic-labeling
+  - id: demo-automated-rules
     category: semantic_labeling
     research_priority: high
-    wcag: ['1.1.1', '4.1.2']
-    objective: Detect an unnamed control in the local fixture.
+    wcag: ['1.1.1', '1.4.3', '4.1.2']
+    objective: Detect unnamed controls and low contrast with axe and DOM rules.
     executor:
       type: scripted_browser
       actions:
         - { action: goto, target: homepage, risk: safe }
         - { action: run_axe, risk: safe }
+        - { action: run_dom_rules, risk: safe }
     evidence: { collect: [axe_results, dom_snippet] }
     evaluator:
       type: rule
       assertion: { type: automated_results_evaluated }
+
+  - id: demo-keyboard-navigation
+    category: keyboard_navigation
+    research_priority: high
+    wcag: ['2.1.1', '2.1.2', '2.4.3']
+    objective: Reach every main navigation destination using only the keyboard.
+    executor:
+      type: scripted_browser
+      actions:
+        - { action: goto, target: homepage, risk: safe }
+        - action: run_keyboard_navigation_test
+          start: '#start'
+          navigation: '#main-navigation'
+          required_targets: ['#products', '#category']
+          max_tab_steps: 12
+          risk: safe
+    evidence: { collect: [focus_sequence] }
+    evaluator:
+      type: rule
+      assertion: { type: main_navigation_keyboard }
+
+  - id: demo-modal-focus
+    category: keyboard_navigation
+    research_priority: high
+    wcag: ['2.4.3']
+    objective: Verify that the cart dialog receives, contains and restores focus.
+    executor:
+      type: scripted_browser
+      actions:
+        - { action: goto, target: homepage, risk: safe }
+        - action: run_modal_focus_test
+          trigger: '#open-cart'
+          modal: '#cart-dialog'
+          close: '#close-cart'
+          max_tab_steps: 3
+          repetitions: 3
+          risk: safe
+    evidence: { collect: [modal_focus] }
+    evaluator:
+      type: rule
+      assertion: { type: modal_focus_management }
+
+  - id: demo-dynamic-content
+    category: dynamic_content
+    research_priority: medium
+    wcag: ['4.1.3']
+    objective: Verify that the add-to-cart confirmation is announced.
+    executor:
+      type: scripted_browser
+      actions:
+        - { action: goto, target: homepage, risk: safe }
+        - action: run_dynamic_content_test
+          trigger: '#add-to-cart'
+          content: '#cart-status'
+          risk: safe
+    evidence: { collect: [dom_changes] }
+    evaluator:
+      type: rule
+      assertion: { type: dynamic_content_communication }
+
+  - id: demo-visible-focus
+    category: focus_visible
+    research_priority: medium
+    wcag: ['2.4.7']
+    objective: Verify that the checkout button shows a visible focus indicator.
+    executor:
+      type: scripted_browser
+      actions:
+        - { action: goto, target: homepage, risk: safe }
+        - { action: run_visible_focus_test, target: '#continue', risk: safe }
+    evidence: { collect: [computed_styles, bounding_box, screenshot] }
+    evaluator:
+      type: rule
+      assertion: { type: visible_focus_style_change }

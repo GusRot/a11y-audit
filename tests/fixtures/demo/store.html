@@ -2,12 +2,86 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Local audit demo</title>
+    <title>Demo store</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        margin: 2rem;
+      }
+      .price {
+        color: #b5b5b5;
+      }
+      #continue,
+      #continue:focus {
+        outline: none;
+      }
+    </style>
   </head>
   <body>
+    <!--
+      Intentionally inaccessible storefront used by `npm run demo`.
+      Each block reproduces a barrier recurrent in the source research.
+    -->
+    <header>
+      <span id="start" tabindex="0">Demo store</span>
+      <nav id="main-navigation" aria-label="Main navigation">
+        <!-- Mouse-only submenu: Enter/Space do nothing. -->
+        <div
+          id="products"
+          role="button"
+          tabindex="0"
+          aria-expanded="false"
+          aria-controls="product-menu"
+        >
+          Products
+        </div>
+        <div id="product-menu" hidden>
+          <a id="category" href="#shoes">Shoes</a>
+        </div>
+      </nav>
+    </header>
+
     <main>
-      <h1>Demo store</h1>
-      <button type="button"></button>
+      <h1>Trail shoe</h1>
+      <!-- Low contrast text. -->
+      <p class="price">R$ 399,90</p>
+      <!-- Icon-only button without an accessible name. -->
+      <button type="button" id="favorite">
+        <span aria-hidden="true">&#9825;</span>
+      </button>
+
+      <!-- Cart update that is not announced to assistive technology. -->
+      <button type="button" id="add-to-cart">Add to cart</button>
+      <p id="cart-status">Cart empty</p>
+
+      <!-- Dialog that neither receives, contains nor restores focus. -->
+      <button type="button" id="open-cart">View cart</button>
+      <div id="cart-dialog" role="dialog" aria-labelledby="cart-title" hidden>
+        <h2 id="cart-title">Your cart</h2>
+        <button type="button" id="close-cart">Close cart</button>
+        <a href="#details">View details</a>
+      </div>
+
+      <!-- Focus indicator removed. -->
+      <button type="button" id="continue">Continue to checkout</button>
     </main>
+
+    <script>
+      const trigger = document.querySelector('#products');
+      trigger.addEventListener('click', () => {
+        trigger.setAttribute('aria-expanded', 'true');
+        document.querySelector('#product-menu').hidden = false;
+      });
+      document.querySelector('#add-to-cart').addEventListener('click', () => {
+        document.querySelector('#cart-status').textContent = 'Trail shoe added';
+      });
+      const dialog = document.querySelector('#cart-dialog');
+      document
+        .querySelector('#open-cart')
+        .addEventListener('click', () => (dialog.hidden = false));
+      document
+        .querySelector('#close-cart')
+        .addEventListener('click', () => (dialog.hidden = true));
+    </script>
   </body>
 </html>

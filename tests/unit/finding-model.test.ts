@@ -111,7 +111,7 @@ describe('finding model', () => {
     expect(() => serializeFinding(invalid)).toThrow(FindingValidationError);
   });
 
-  it('generates opaque finding IDs without priority semantics', () => {
+  it('generates prefixed UUIDv4 finding IDs', () => {
     expect(createFindingId()).toMatch(
       /^finding_[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
     );

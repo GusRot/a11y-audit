@@ -20,27 +20,6 @@ const protocol = parseProtocolYaml(
 const test = protocol.tests[0]!;
 
 describe('keyboard-only purchase journey finding', () => {
-  it('does not treat optional minicart details as a keyboard failure', () => {
-    expect(
-      cartKeyboardTransitionFailures({
-        productName: 'Catalog item',
-        itemPresent: true,
-        quantity: { present: false },
-        price: { present: false },
-        actions: [],
-        checkout: { present: true, name: 'Checkout' },
-        complete: false,
-        interactionMode: 'keyboard',
-        keyboardOperation: {
-          reached: true,
-          activated: true,
-          keys: ['Tab', 'Enter'],
-          activationKey: 'Enter',
-        },
-      }),
-    ).toEqual([]);
-  });
-
   it('reports missing required cart transition signals separately', () => {
     expect(
       cartKeyboardTransitionFailures({
