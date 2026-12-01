@@ -8,12 +8,12 @@ Plataforma de auditoria de acessibilidade para jornadas de e-commerce, com evid�
 >
 > **Versão registrada:** `v1.0.0`, commit `247ca395`. O histórico original e a tag registrada são preservados pelos autores. Este repositório público contém uma revisão posterior (`1.1.0`), sem dados de projetos de terceiros.
 
-| | |
-| --- | --- |
-| **Título** | A11y Audit – Plataforma de Auditoria de Acessibilidade para Jornadas de E-commerce |
-| **Titular** | Universidade Federal do Rio Grande do Norte (UFRN) |
-| **Autores** | Gustavo Lira Rotta · Jean Mário Moreira de Lima |
-| **Origem** | Dissertação de mestrado: [Inclusão digital em lojas virtuais: uma análise comparativa da acessibilidade em websites de comércio eletrônico no Brasil e EUA](https://repositorio.ufrn.br/handle/123456789/71138) (UFRN, 2026) |
+|             |                                                                                                                                                                                                                              |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Título**  | A11y Audit – Plataforma de Auditoria de Acessibilidade para Jornadas de E-commerce                                                                                                                                           |
+| **Titular** | Universidade Federal do Rio Grande do Norte (UFRN)                                                                                                                                                                           |
+| **Autores** | Gustavo Lira Rotta · Jean Mário Moreira de Lima                                                                                                                                                                              |
+| **Origem**  | Dissertação de mestrado: [Inclusão digital em lojas virtuais: uma análise comparativa da acessibilidade em websites de comércio eletrônico no Brasil e EUA](https://repositorio.ufrn.br/handle/123456789/71138) (UFRN, 2026) |
 
 O código está público para consulta e referência acadêmica. Nenhuma licença de uso, cópia ou redistribuição é concedida por este repositório; para outros usos, contate os autores.
 
@@ -73,7 +73,7 @@ O download do Chromium é explícito para evitar uma instalação pesada e desne
 
 ## Integração contínua
 
-O workflow de CI usa Node.js 22, instala o lockfile, roda verificações estáticas/testes, confirma o build e verifica o entry point compilado. Workflows separados executam CodeQL em pushes, pull requests e semanalmente, além do OpenSSF Scorecard em pushes e semanalmente. Os resultados de segurança são publicados na área de code scanning do GitHub; a publicação em repositório privado requer GitHub Advanced Security. Todas as actions usadas pelo projeto estão fixadas por commit imutável. Testes locais que controlam Chromium requerem `npm run install:browsers`.
+O workflow de CI usa Node.js 22, instala o lockfile, roda verificações estáticas/testes, confirma o build e verifica o entry point compilado. Workflows separados executam CodeQL em pushes, pull requests e semanalmente. Os resultados de segurança são publicados na área de code scanning do GitHub; a publicação em repositório privado requer GitHub Advanced Security. Todas as actions usadas pelo projeto estão fixadas por commit imutável. Testes locais que controlam Chromium requerem `npm run install:browsers`.
 
 ## Estrutura
 
