@@ -35,6 +35,12 @@ jobs:
       - name: Install Chromium and system dependencies
         run: npx playwright install --with-deps chromium
 
+      # Ubuntu 24.04 runners restrict unprivileged user namespaces via AppArmor,
+      # which breaks the Chrome sandbox for browsers started by chrome-launcher
+      # (Lighthouse). Playwright-launched browsers are unaffected.
+      - name: Allow Chrome sandbox on Ubuntu runner
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
       - name: Run static checks and tests
         run: npm run check
 
