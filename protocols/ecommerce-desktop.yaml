@@ -1,0 +1,126 @@
+# Canonical serialized example. The executor does not exist yet.
+protocol:
+  id: ecommerce-priority-a11y
+  version: '0.1'
+  name: Guia de Verificacao Prioritaria de Acessibilidade para E-commerce
+  scope:
+    platform: web
+    viewport:
+      kind: desktop
+      width: 1440
+      height: 900
+    domain: ecommerce
+  standard:
+    name: WCAG
+    target: AA
+    version: '2.1'
+    exceptions:
+      - criterion: '1.4.6'
+        level: AAA
+        scope: color_contrast
+  research_basis:
+    artifact: priority_accessibility_verification_guide
+    version: '0.1'
+    sample:
+      design: intentional_non_probability
+      websites: 80
+      viewport: desktop
+    note: Research priority represents recurrence in the source sample, not finding severity.
+
+journey:
+  id: basic-purchase
+  inputs:
+    homepage:
+      source: environment
+      variable: AUDIT_BASE_URL
+      required: true
+    category_url:
+      source: environment
+      variable: AUDIT_CATEGORY_URL
+      required: false
+    product_url:
+      source: environment
+      variable: AUDIT_PRODUCT_URL
+      required: false
+  stages:
+    - homepage
+    - navigation_or_search
+    - product_listing
+    - product_detail
+    - add_to_cart
+    - cart
+    - checkout_start
+  stop_before:
+    - place_order
+    - confirm_purchase
+    - submit_payment
+
+tests:
+  - id: semantic-labeling
+    category: semantic_labeling
+    research_priority: high
+    wcag: ['1.1.1', '1.3.1', '4.1.2']
+    objective: Verificar rotulagem semantica nas paginas da jornada.
+    executor:
+      type: scripted_browser
+      actions:
+        - action: goto
+          target: homepage
+          wait_until: load
+          risk: safe
+        - action: run_axe
+          risk: safe
+        - action: run_dom_rules
+          risk: safe
+    evidence:
+      collect: [axe_results, dom_snippet, accessibility_tree]
+    evaluator:
+      type: hybrid
+      deterministic:
+        type: rule
+        assertion:
+          type: axe_results_evaluated
+      llm:
+        enabled: true
+        question: Os nomes acessiveis descrevem adequadamente a funcao dos controles no contexto observado?
+        allowed_results: [pass, fail, inconclusive]
+        only_when: [accessible_name_exists_but_semantic_quality_uncertain]
+
+  - id: keyboard-main-navigation
+    category: keyboard_navigation
+    research_priority: high
+    wcag: ['2.1.1', '2.1.2', '2.4.3']
+    objective: Verificar se a navegacao principal e operavel somente por teclado.
+    executor:
+      type: scripted_browser
+      actions:
+        - action: goto
+          target: homepage
+          risk: safe
+        - action: focus
+          target: document_start
+          risk: safe
+        - action: start_dom_observation
+          target: body
+          risk: safe
+        - action: press_repeatedly
+          key: Tab
+          max: 30
+          stop_when: main_content_reached
+          risk: safe
+        - action: capture_dom_changes
+          risk: safe
+        - action: capture_accessibility_tree
+          target: body
+          risk: safe
+    evidence:
+      collect:
+        - focus_sequence
+        - accessibility_tree
+        - visible_interactive_elements
+        - screenshot
+        - dom_changes
+    evaluator:
+      type: llm
+      question: Todos os controles e submenus relevantes foram alcancados e operados somente por teclado?
+      allowed_results: [pass, fail, inconclusive]

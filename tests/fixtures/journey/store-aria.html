@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <body>
+    <div role="main" aria-label="Products">
+      <ul>
+        <li>
+          <a
+            href="#details"
+            onclick="
+              event.preventDefault();
+              details.hidden = false;
+            "
+            >Trail shoe</a
+          >
+        </li>
+      </ul>
+      <section id="details" role="region" aria-label="Product details" hidden>
+        <h1>Trail shoe</h1>
+        <label for="finish">Finish</label>
+        <select id="finish" required>
+          <option value="">Select</option>
+          <option value="matte">Matte</option>
+        </select>
+        <div role="radiogroup" aria-label="Width" aria-required="true">
+          <label
+            ><input type="radio" name="width" value="regular" /> Regular</label
+          >
+        </div>
+        <button
+          aria-label="Add to bag"
+          onclick="
+            bag.hidden = false;
+            checkoutPanel.hidden = true;
+            bagStatus.textContent = 'Trail shoe added to bag';
+            bagLink.setAttribute('aria-label', 'Bag, 1 item');
+          "
+        >
+          +
+        </button>
+      </section>
+    </div>
+    <a id="bagLink" href="#bag" aria-label="Bag, 0 items">Bag</a>
+    <div id="bagStatus" aria-live="polite"></div>
+    <div id="bag" role="region" aria-label="Bag" hidden>
+      <p>Trail shoe</p>
+      <label for="amount">Qty</label
+      ><input id="amount" type="number" value="1" />
+      <strong>$149.00</strong>
+      <button aria-label="Update quantity">↻</button>
+      <button aria-label="Checkout" onclick="checkoutPanel.hidden = false">
+        →
+      </button>
+    </div>
+    <div id="checkoutPanel" role="region" aria-label="Checkout" hidden>
+      <h1>Checkout details</h1>
+      <form aria-label="Checkout">
+        <label>Postal code <input autocomplete="postal-code" /></label
+        ><button type="submit">Pay now</button>
+      </form>
+    </div>
+  </body>
+</html>

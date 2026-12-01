@@ -1,0 +1,22 @@
+node_modules/
+dist/
+.env
+*.log
+*.tsbuildinfo
+
+# Generated audit and browser artifacts
+runs/*
+!runs/.gitkeep
+test-results/
+playwright-report/
+blob-report/
+
+# Local tooling
+.DS_Store
+.idea/
+.vscode/
+coverage/
+
+CLAUDE.md
+.claude/
+docs/env/*

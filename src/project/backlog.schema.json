@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://a11y-audit.local/schemas/project-backlog-0.1.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "project_id", "updated_at", "issues"],
+  "properties": {
+    "schema_version": { "const": "0.1" },
+    "project_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "updated_at": { "type": "string", "format": "date-time" },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "https://a11y-audit.local/schemas/project-issue-0.1.json"
+      }
+    }
+  }
+}

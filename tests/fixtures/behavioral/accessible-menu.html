@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Accessible menu fixture</title>
+  </head>
+  <body>
+    <span id="start" tabindex="0">Keyboard start</span>
+    <nav id="main-navigation" aria-label="Main navigation">
+      <button id="products" aria-expanded="false" aria-controls="product-menu">
+        Products
+      </button>
+      <div id="product-menu" hidden>
+        <a id="category" href="#category">Shoes</a>
+      </div>
+    </nav>
+    <script>
+      const trigger = document.querySelector('#products');
+      const menu = document.querySelector('#product-menu');
+      trigger.addEventListener('click', () => {
+        const expanded = trigger.getAttribute('aria-expanded') === 'true';
+        trigger.setAttribute('aria-expanded', String(!expanded));
+        menu.hidden = expanded;
+      });
+    </script>
+  </body>
+</html>

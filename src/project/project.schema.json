@@ -1,0 +1,309 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://a11y-audit.local/schemas/project-0.1.json",
+  "title": "Accessibility audit project",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "name",
+    "created_at",
+    "target",
+    "protocol",
+    "configuration",
+    "reconciliation_policy",
+    "priority_policy"
+  ],
+  "properties": {
+    "schema_version": { "const": "0.1" },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "maxLength": 80
+    },
+    "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+    "created_at": { "type": "string", "format": "date-time" },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["authorized_origin"],
+      "properties": {
+        "authorized_origin": { "type": "string", "format": "http-origin" }
+      }
+    },
+    "protocol": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "definition_version", "path"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "definition_version": { "type": "string", "minLength": 1 },
+        "path": {
+          "type": "string",
+          "pattern": "^(?!/)(?!.*\\.\\.)[^:\\\\]+\\.ya?ml$"
+        }
+      }
+    },
+    "configuration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "headless",
+        "browser_timeout_ms",
+        "lighthouse_enabled",
+        "authentication_mode",
+        "configured_journey_input_names",
+        "ai"
+      ],
+      "properties": {
+        "headless": { "type": "boolean" },
+        "browser_timeout_ms": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 120000
+        },
+        "lighthouse_enabled": { "type": "boolean" },
+        "authentication_mode": {
+          "enum": ["none", "external_storage_state"]
+        },
+        "configured_journey_input_names": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "ai": { "$ref": "#/$defs/aiConfiguration" }
+      }
+    },
+    "reconciliation_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "fingerprint_version",
+        "approximate_match_threshold",
+        "ambiguous_match_threshold",
+        "comparable_absences_required",
+        "human_resolution_allowed"
+      ],
+      "properties": {
+        "version": { "const": "0.1" },
+        "fingerprint_version": { "const": "0.1" },
+        "approximate_match_threshold": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "ambiguous_match_threshold": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "comparable_absences_required": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "human_resolution_allowed": { "type": "boolean" }
+      }
+    },
+    "priority_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "score_algorithm_version",
+        "ranking_algorithm_version",
+        "weights",
+        "scales",
+        "quick_win"
+      ],
+      "properties": {
+        "version": { "const": "0.1" },
+        "score_algorithm_version": { "const": "0.1" },
+        "ranking_algorithm_version": { "const": "0.1" },
+        "weights": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "user_impact",
+            "journey_criticality",
+            "observed_exposure",
+            "affected_scope",
+            "research_recurrence",
+            "persistence_across_runs",
+            "regression_bonus"
+          ],
+          "properties": {
+            "user_impact": { "type": "number", "exclusiveMinimum": 0 },
+            "journey_criticality": { "type": "number", "exclusiveMinimum": 0 },
+            "observed_exposure": { "type": "number", "exclusiveMinimum": 0 },
+            "affected_scope": { "type": "number", "exclusiveMinimum": 0 },
+            "research_recurrence": { "type": "number", "exclusiveMinimum": 0 },
+            "persistence_across_runs": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "regression_bonus": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "scales": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "user_impact",
+            "journey_criticality",
+            "observed_exposure",
+            "affected_scope",
+            "research_recurrence",
+            "persistence_across_runs",
+            "regression_bonus"
+          ],
+          "properties": {
+            "user_impact": { "$ref": "#/$defs/userImpactScale" },
+            "journey_criticality": {
+              "$ref": "#/$defs/journeyCriticalityScale"
+            },
+            "observed_exposure": { "$ref": "#/$defs/exposureScale" },
+            "affected_scope": { "$ref": "#/$defs/scopeScale" },
+            "research_recurrence": { "$ref": "#/$defs/researchScale" },
+            "persistence_across_runs": { "$ref": "#/$defs/persistenceScale" },
+            "regression_bonus": { "$ref": "#/$defs/regressionScale" }
+          }
+        },
+        "quick_win": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["minimum_base_score", "maximum_engineering_effort"],
+          "properties": {
+            "minimum_base_score": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "maximum_engineering_effort": { "enum": [1, 2, 3, 5, 8, 13, 21] }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "aiConfiguration": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["version", "provider"],
+          "properties": {
+            "version": { "const": "0.1" },
+            "provider": { "const": "none" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "version",
+            "provider",
+            "model",
+            "timeoutMs",
+            "maxAttempts",
+            "maxOutputTokens"
+          ],
+          "properties": {
+            "version": { "const": "0.1" },
+            "provider": { "const": "openai" },
+            "model": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+              "maxLength": 256
+            },
+            "timeoutMs": {
+              "type": "integer",
+              "minimum": 1000,
+              "maximum": 120000
+            },
+            "maxAttempts": { "type": "integer", "minimum": 1, "maximum": 5 },
+            "maxOutputTokens": {
+              "type": "integer",
+              "minimum": 64,
+              "maximum": 16384
+            }
+          }
+        }
+      ]
+    },
+    "normalized": { "type": "number", "minimum": 0, "maximum": 1 },
+    "userImpactScale": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["low", "medium", "high", "critical"],
+      "properties": {
+        "low": { "$ref": "#/$defs/normalized" },
+        "medium": { "$ref": "#/$defs/normalized" },
+        "high": { "$ref": "#/$defs/normalized" },
+        "critical": { "$ref": "#/$defs/normalized" }
+      }
+    },
+    "journeyCriticalityScale": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["supporting", "important", "essential"],
+      "properties": {
+        "supporting": { "$ref": "#/$defs/normalized" },
+        "important": { "$ref": "#/$defs/normalized" },
+        "essential": { "$ref": "#/$defs/normalized" }
+      }
+    },
+    "exposureScale": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["low", "medium", "high", "ubiquitous"],
+      "properties": {
+        "low": { "$ref": "#/$defs/normalized" },
+        "medium": { "$ref": "#/$defs/normalized" },
+        "high": { "$ref": "#/$defs/normalized" },
+        "ubiquitous": { "$ref": "#/$defs/normalized" }
+      }
+    },
+    "scopeScale": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["isolated", "repeated", "multi_page", "global"],
+      "properties": {
+        "isolated": { "$ref": "#/$defs/normalized" },
+        "repeated": { "$ref": "#/$defs/normalized" },
+        "multi_page": { "$ref": "#/$defs/normalized" },
+        "global": { "$ref": "#/$defs/normalized" }
+      }
+    },
+    "researchScale": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["medium", "high"],
+      "properties": {
+        "medium": { "$ref": "#/$defs/normalized" },
+        "high": { "$ref": "#/$defs/normalized" }
+      }
+    },
+    "persistenceScale": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["first_observation", "intermittent", "persistent"],
+      "properties": {
+        "first_observation": { "$ref": "#/$defs/normalized" },
+        "intermittent": { "$ref": "#/$defs/normalized" },
+        "persistent": { "$ref": "#/$defs/normalized" }
+      }
+    },
+    "regressionScale": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["no", "yes"],
+      "properties": {
+        "no": { "$ref": "#/$defs/normalized" },
+        "yes": { "$ref": "#/$defs/normalized" }
+      }
+    }
+  }
+}

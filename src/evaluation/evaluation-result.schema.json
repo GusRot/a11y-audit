@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://a11y-audit.local/schemas/evaluation-result.schema.json",
+  "title": "Evaluation Result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "result",
+    "confidence",
+    "evidence_ids",
+    "requires_human_review"
+  ],
+  "properties": {
+    "schema_version": { "const": "0.1" },
+    "result": { "enum": ["pass", "fail", "inconclusive"] },
+    "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+    "finding": { "$ref": "#/$defs/finding" },
+    "evidence_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/identifier" }
+    },
+    "requires_human_review": { "type": "boolean" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "result": { "const": "fail" } } },
+      "then": {
+        "required": ["finding"],
+        "properties": {
+          "finding": { "$ref": "#/$defs/finding" },
+          "evidence_ids": { "type": "array", "minItems": 1 }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "result": { "const": "pass" } } },
+      "then": {
+        "properties": {
+          "finding": false,
+          "evidence_ids": { "type": "array", "minItems": 1 }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "result": { "const": "inconclusive" } } },
+      "then": {
+        "properties": {
+          "finding": false,
+          "requires_human_review": { "const": true }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*$",
+      "maxLength": 256
+    },
+    "non_empty_string": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "summary", "category", "wcag"],
+      "properties": {
+        "title": { "$ref": "#/$defs/non_empty_string" },
+        "summary": { "$ref": "#/$defs/non_empty_string" },
+        "category": {
+          "enum": [
+            "keyboard_navigation",
+            "focus_visible",
+            "dynamic_content",
+            "color_contrast",
+            "semantic_labeling"
+          ]
+        },
+        "wcag": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[1-4]\\.\\d+\\.\\d+$" }
+        }
+      }
+    }
+  }
+}

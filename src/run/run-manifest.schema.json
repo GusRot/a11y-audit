@@ -1,0 +1,447 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://a11y-audit.local/schemas/run-manifest-0.1.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "status",
+    "started_at",
+    "finished_at",
+    "configuration",
+    "versions",
+    "instruments",
+    "tests",
+    "counts"
+  ],
+  "properties": {
+    "schema_version": { "const": "0.1" },
+    "run_id": { "$ref": "#/$defs/non_empty_string" },
+    "status": { "enum": ["completed", "completed_with_blocks", "failed"] },
+    "started_at": { "type": "string", "format": "date-time" },
+    "finished_at": { "type": "string", "format": "date-time" },
+    "configuration": { "$ref": "#/$defs/configuration" },
+    "versions": { "$ref": "#/$defs/versions" },
+    "instruments": { "$ref": "#/$defs/instruments" },
+    "tests": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/test_result" }
+    },
+    "counts": { "$ref": "#/$defs/counts" }
+  },
+  "$defs": {
+    "non_empty_string": { "type": "string", "minLength": 1 },
+    "configuration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target_origin",
+        "headless",
+        "timeout_ms",
+        "viewport",
+        "configured_journey_inputs",
+        "stop_before",
+        "ai"
+      ],
+      "properties": {
+        "target_origin": { "type": "string", "format": "uri" },
+        "headless": { "type": "boolean" },
+        "timeout_ms": { "type": "integer", "minimum": 1 },
+        "viewport": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "width", "height"],
+          "properties": {
+            "kind": { "const": "desktop" },
+            "width": { "type": "integer", "minimum": 1 },
+            "height": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "configured_journey_inputs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" }
+        },
+        "trusted_certificate_spki_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "stop_before": {
+          "type": "array",
+          "minItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "enum": ["place_order", "confirm_purchase", "submit_payment"]
+          }
+        },
+        "ai": { "$ref": "#/$defs/ai_configuration" }
+      }
+    },
+    "versions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol",
+        "research_guide",
+        "evidence_schema_version",
+        "finding_schema_version",
+        "report_format_version"
+      ],
+      "properties": {
+        "protocol": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "definition_version", "schema_version"],
+          "properties": {
+            "id": { "$ref": "#/$defs/non_empty_string" },
+            "definition_version": { "$ref": "#/$defs/non_empty_string" },
+            "schema_version": { "const": "0.1" }
+          }
+        },
+        "research_guide": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "version"],
+          "properties": {
+            "id": { "$ref": "#/$defs/non_empty_string" },
+            "version": { "$ref": "#/$defs/non_empty_string" }
+          }
+        },
+        "evidence_schema_version": { "const": "0.1" },
+        "finding_schema_version": { "const": "0.1" },
+        "report_format_version": { "const": "0.1" }
+      }
+    },
+    "instruments": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runtime",
+        "browser",
+        "axe",
+        "lighthouse",
+        "journey_adapters",
+        "ai_evaluator"
+      ],
+      "properties": {
+        "runtime": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "version"],
+          "properties": {
+            "name": { "const": "node" },
+            "version": { "$ref": "#/$defs/non_empty_string" }
+          }
+        },
+        "browser": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["automation", "engine"],
+          "properties": {
+            "automation": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "version"],
+              "properties": {
+                "name": { "const": "playwright" },
+                "version": { "$ref": "#/$defs/non_empty_string" }
+              }
+            },
+            "engine": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "version"],
+              "properties": {
+                "name": { "const": "chromium" },
+                "version": { "$ref": "#/$defs/non_empty_string" }
+              }
+            }
+          }
+        },
+        "axe": { "$ref": "#/$defs/versioned_instrument_state" },
+        "lighthouse": { "$ref": "#/$defs/instrument_state" },
+        "journey_adapters": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "version"],
+            "properties": {
+              "id": { "$ref": "#/$defs/non_empty_string" },
+              "version": { "$ref": "#/$defs/non_empty_string" }
+            }
+          }
+        },
+        "ai_evaluator": { "$ref": "#/$defs/ai_evaluator_state" }
+      }
+    },
+    "versioned_instrument_state": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "version"],
+          "properties": {
+            "status": { "const": "used" },
+            "version": { "$ref": "#/$defs/non_empty_string" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "version"],
+          "properties": {
+            "status": { "const": "available_not_used" },
+            "version": { "$ref": "#/$defs/non_empty_string" }
+          }
+        }
+      ]
+    },
+    "instrument_state": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status"],
+          "properties": { "status": { "const": "not_configured" } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "version"],
+          "properties": {
+            "status": { "const": "used" },
+            "version": { "$ref": "#/$defs/non_empty_string" }
+          }
+        }
+      ]
+    },
+    "ai_evaluator_state": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status"],
+          "properties": { "status": { "const": "not_configured" } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "provider", "model", "prompt_version"],
+          "properties": {
+            "status": { "const": "used" },
+            "provider": { "$ref": "#/$defs/non_empty_string" },
+            "model": { "$ref": "#/$defs/non_empty_string" },
+            "prompt_version": { "$ref": "#/$defs/non_empty_string" }
+          }
+        }
+      ]
+    },
+    "ai_configuration": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["version", "provider"],
+          "properties": {
+            "version": { "const": "0.1" },
+            "provider": { "const": "none" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "version",
+            "provider",
+            "model",
+            "timeout_ms",
+            "max_attempts",
+            "max_output_tokens"
+          ],
+          "properties": {
+            "version": { "const": "0.1" },
+            "provider": { "const": "openai" },
+            "model": { "$ref": "#/$defs/non_empty_string" },
+            "timeout_ms": {
+              "type": "integer",
+              "minimum": 1000,
+              "maximum": 120000
+            },
+            "max_attempts": { "type": "integer", "minimum": 1, "maximum": 5 },
+            "max_output_tokens": {
+              "type": "integer",
+              "minimum": 64,
+              "maximum": 16384
+            }
+          }
+        }
+      ]
+    },
+    "test_result": {
+      "oneOf": [
+        { "$ref": "#/$defs/completed_test" },
+        { "$ref": "#/$defs/environment_blocked_test" },
+        { "$ref": "#/$defs/failed_test" },
+        { "$ref": "#/$defs/skipped_test" }
+      ]
+    },
+    "test_base": {
+      "type": "object",
+      "required": ["test_id", "sequence", "status"],
+      "properties": {
+        "test_id": { "$ref": "#/$defs/non_empty_string" },
+        "sequence": { "type": "integer", "minimum": 1 },
+        "status": {
+          "enum": ["completed", "environment_blocked", "failed", "skipped"]
+        }
+      }
+    },
+    "completed_test": {
+      "allOf": [
+        { "$ref": "#/$defs/test_base" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "test_id",
+            "sequence",
+            "status",
+            "started_at",
+            "finished_at",
+            "evidence_ids",
+            "finding_ids"
+          ],
+          "properties": {
+            "test_id": true,
+            "sequence": true,
+            "status": { "const": "completed" },
+            "started_at": { "type": "string", "format": "date-time" },
+            "finished_at": { "type": "string", "format": "date-time" },
+            "evidence_ids": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/non_empty_string" }
+            },
+            "finding_ids": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/non_empty_string" }
+            }
+          }
+        }
+      ]
+    },
+    "failed_test": {
+      "allOf": [
+        { "$ref": "#/$defs/test_base" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "test_id",
+            "sequence",
+            "status",
+            "started_at",
+            "finished_at",
+            "error"
+          ],
+          "properties": {
+            "test_id": true,
+            "sequence": true,
+            "status": { "const": "failed" },
+            "started_at": { "type": "string", "format": "date-time" },
+            "finished_at": { "type": "string", "format": "date-time" },
+            "error": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["code", "message"],
+              "properties": {
+                "code": {
+                  "enum": [
+                    "execution_error",
+                    "invalid_executor_output",
+                    "policy_blocked"
+                  ]
+                },
+                "message": { "$ref": "#/$defs/non_empty_string" }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "environment_blocked_test": {
+      "allOf": [
+        { "$ref": "#/$defs/test_base" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "test_id",
+            "sequence",
+            "status",
+            "started_at",
+            "finished_at",
+            "reason"
+          ],
+          "properties": {
+            "test_id": true,
+            "sequence": true,
+            "status": { "const": "environment_blocked" },
+            "started_at": { "type": "string", "format": "date-time" },
+            "finished_at": { "type": "string", "format": "date-time" },
+            "reason": {
+              "enum": [
+                "timeout",
+                "captcha",
+                "inventory_unavailable",
+                "authentication_required",
+                "external_service_unavailable",
+                "focus_visible_unsupported"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "skipped_test": {
+      "allOf": [
+        { "$ref": "#/$defs/test_base" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["test_id", "sequence", "status", "reason"],
+          "properties": {
+            "test_id": true,
+            "sequence": true,
+            "status": { "const": "skipped" },
+            "reason": { "const": "previous_test_failed" }
+          }
+        }
+      ]
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tests",
+        "completed",
+        "failed",
+        "environment_blocked",
+        "skipped",
+        "evidence",
+        "findings"
+      ],
+      "properties": {
+        "tests": { "type": "integer", "minimum": 0 },
+        "completed": { "type": "integer", "minimum": 0 },
+        "failed": { "type": "integer", "minimum": 0 },
+        "environment_blocked": { "type": "integer", "minimum": 0 },
+        "skipped": { "type": "integer", "minimum": 0 },
+        "evidence": { "type": "integer", "minimum": 0 },
+        "findings": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

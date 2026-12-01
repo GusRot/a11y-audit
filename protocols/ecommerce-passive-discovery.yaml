@@ -1,0 +1,70 @@
+protocol:
+  id: ecommerce-passive-discovery
+  version: '0.1'
+  name: Passive ecommerce discovery
+  description: Discovers a public product route and audits only homepage and product detail without cart, authentication, or checkout actions.
+  scope:
+    platform: web
+    viewport: { kind: desktop, width: 1440, height: 900 }
+    domain: ecommerce
+  standard: { name: WCAG, version: '2.1', target: AA }
+  research_basis:
+    artifact: priority_accessibility_verification_guide
+    version: '0.1'
+
+journey:
+  id: passive-product-discovery
+  inputs:
+    homepage: { source: environment, variable: AUDIT_BASE_URL, required: true }
+    search_query: { source: static, value: notebook }
+  stages:
+    - homepage
+    - navigation_or_search
+    - product_listing
+    - product_detail
+  stop_before: [place_order, confirm_purchase, submit_payment]
+
+tests:
+  - id: passive-discovery
+    category: semantic_labeling
+    research_priority: high
+    wcag: ['1.1.1', '1.3.1', '1.4.3', '2.1.1', '2.4.3', '2.4.7', '4.1.2']
+    objective: Discover a public product route and audit the reached pages without adding an item to the cart or entering restricted journey states.
+    executor:
+      type: scripted_browser
+      actions:
+        - { action: goto, target: homepage, risk: safe }
+        - { action: run_axe, risk: safe }
+        - { action: run_dom_rules, risk: safe }
+        - {
+            action: type,
+            target: 'form[role="search"] input:visible',
+            value_from: search_query,
+            risk: safe,
+          }
+        - {
+            action: press,
+            target: 'form[role="search"] input:visible',
+            key: Enter,
+            risk: safe,
+          }
+        - {
+            action: wait_for_selector,
+            target: ':nth-match([data-fs-custom-product-card]:visible, 1)',
+            state: visible,
+            timeout_ms: 30000,
+            risk: safe,
+          }
+        - {
+            action: select_product_variants,
+            interaction_mode: pointer,
+            risk: safe,
+          }
+        - { action: run_axe, risk: safe }
+        - { action: run_dom_rules, risk: safe }
+    evidence:
+      collect: [axe_results, dom_snippet, visible_interactive_elements]
+      screenshot_policy: on_failure
+    evaluator:
+      type: rule
+      assertion: { type: automated_results_evaluated }

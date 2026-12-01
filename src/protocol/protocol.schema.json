@@ -1,0 +1,821 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://a11y-audit.dev/schemas/protocol/0.1.json",
+  "title": "A11y Audit Protocol",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["protocol", "journey", "tests"],
+  "properties": {
+    "protocol": { "$ref": "#/$defs/protocol_metadata" },
+    "journey": { "$ref": "#/$defs/journey" },
+    "tests": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/audit_test" }
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*$"
+    },
+    "non_empty_string": {
+      "type": "string",
+      "minLength": 1
+    },
+    "wcag_criterion": {
+      "type": "string",
+      "pattern": "^[1-4]\\.[0-9]+\\.[0-9]+$"
+    },
+    "category": {
+      "enum": [
+        "keyboard_navigation",
+        "focus_visible",
+        "dynamic_content",
+        "color_contrast",
+        "semantic_labeling"
+      ]
+    },
+    "protocol_metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "name",
+        "scope",
+        "standard",
+        "research_basis"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+(?:\\.[0-9]+)?$"
+        },
+        "name": { "$ref": "#/$defs/non_empty_string" },
+        "description": { "$ref": "#/$defs/non_empty_string" },
+        "scope": { "$ref": "#/$defs/scope" },
+        "standard": { "$ref": "#/$defs/standard" },
+        "research_basis": { "$ref": "#/$defs/research_basis" }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["platform", "viewport", "domain"],
+      "properties": {
+        "platform": { "const": "web" },
+        "viewport": { "$ref": "#/$defs/viewport" },
+        "domain": { "const": "ecommerce" }
+      }
+    },
+    "viewport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "width", "height"],
+      "properties": {
+        "kind": { "const": "desktop" },
+        "width": { "type": "integer", "minimum": 1024, "maximum": 7680 },
+        "height": { "type": "integer", "minimum": 600, "maximum": 4320 }
+      }
+    },
+    "standard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "target"],
+      "properties": {
+        "name": { "const": "WCAG" },
+        "version": { "const": "2.1" },
+        "target": { "const": "AA" },
+        "exceptions": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/standard_exception" }
+        }
+      }
+    },
+    "standard_exception": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["criterion", "level", "scope"],
+      "properties": {
+        "criterion": { "$ref": "#/$defs/wcag_criterion" },
+        "level": { "const": "AAA" },
+        "scope": { "$ref": "#/$defs/category" }
+      }
+    },
+    "research_basis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact", "version"],
+      "properties": {
+        "artifact": { "$ref": "#/$defs/identifier" },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+(?:\\.[0-9]+)?$"
+        },
+        "sample": { "$ref": "#/$defs/research_sample" },
+        "note": { "$ref": "#/$defs/non_empty_string" }
+      }
+    },
+    "research_sample": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["design", "websites", "viewport"],
+      "properties": {
+        "design": { "const": "intentional_non_probability" },
+        "websites": { "type": "integer", "minimum": 1 },
+        "viewport": { "const": "desktop" }
+      }
+    },
+    "journey": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "inputs", "stages", "stop_before"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "name": { "$ref": "#/$defs/non_empty_string" },
+        "inputs": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "pattern": "^[a-z][a-z0-9_]*$" },
+          "additionalProperties": { "$ref": "#/$defs/journey_input" }
+        },
+        "stages": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "homepage",
+              "navigation_or_search",
+              "product_listing",
+              "product_detail",
+              "add_to_cart",
+              "cart",
+              "checkout_start"
+            ]
+          }
+        },
+        "stop_before": {
+          "type": "array",
+          "minItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "enum": ["place_order", "confirm_purchase", "submit_payment"]
+          }
+        }
+      }
+    },
+    "journey_input": {
+      "oneOf": [
+        { "$ref": "#/$defs/static_input" },
+        { "$ref": "#/$defs/environment_input" }
+      ]
+    },
+    "static_input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "value"],
+      "properties": {
+        "source": { "const": "static" },
+        "value": { "$ref": "#/$defs/non_empty_string" }
+      }
+    },
+    "environment_input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "variable", "required"],
+      "properties": {
+        "source": { "const": "environment" },
+        "variable": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "required": { "type": "boolean" }
+      }
+    },
+    "audit_test": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "category",
+        "research_priority",
+        "wcag",
+        "objective",
+        "executor",
+        "evidence",
+        "evaluator"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "name": { "$ref": "#/$defs/non_empty_string" },
+        "category": { "$ref": "#/$defs/category" },
+        "research_priority": { "enum": ["high", "medium"] },
+        "wcag": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/wcag_criterion" }
+        },
+        "objective": { "$ref": "#/$defs/non_empty_string" },
+        "executor": { "$ref": "#/$defs/executor" },
+        "evidence": { "$ref": "#/$defs/evidence_request" },
+        "evaluator": { "$ref": "#/$defs/evaluator" }
+      }
+    },
+    "executor": {
+      "oneOf": [
+        { "$ref": "#/$defs/automated_executor" },
+        { "$ref": "#/$defs/scripted_browser_executor" }
+      ]
+    },
+    "automated_executor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "actions"],
+      "properties": {
+        "type": { "const": "automated" },
+        "actions": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/run_axe_action" }
+        }
+      }
+    },
+    "scripted_browser_executor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "actions"],
+      "properties": {
+        "type": { "const": "scripted_browser" },
+        "actions": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/browser_action" }
+        }
+      }
+    },
+    "action_risk": { "enum": ["safe", "destructive"] },
+    "browser_action": {
+      "oneOf": [
+        { "$ref": "#/$defs/goto_action" },
+        { "$ref": "#/$defs/focus_action" },
+        { "$ref": "#/$defs/press_action" },
+        { "$ref": "#/$defs/press_repeatedly_action" },
+        { "$ref": "#/$defs/click_action" },
+        { "$ref": "#/$defs/type_action" },
+        { "$ref": "#/$defs/wait_action" },
+        { "$ref": "#/$defs/wait_for_selector_action" },
+        { "$ref": "#/$defs/capture_action" },
+        { "$ref": "#/$defs/run_axe_action" },
+        { "$ref": "#/$defs/run_dom_rules_action" },
+        { "$ref": "#/$defs/capture_focus_action" },
+        { "$ref": "#/$defs/capture_screen_reader_announcement_action" },
+        { "$ref": "#/$defs/capture_dom_action" },
+        { "$ref": "#/$defs/capture_accessibility_tree_action" },
+        { "$ref": "#/$defs/take_screenshot_action" },
+        { "$ref": "#/$defs/start_dom_observation_action" },
+        { "$ref": "#/$defs/capture_dom_changes_action" },
+        { "$ref": "#/$defs/run_modal_focus_test_action" },
+        { "$ref": "#/$defs/run_keyboard_navigation_test_action" },
+        { "$ref": "#/$defs/run_visible_focus_test_action" },
+        { "$ref": "#/$defs/run_dynamic_content_test_action" },
+        { "$ref": "#/$defs/select_product_variants_action" },
+        { "$ref": "#/$defs/run_add_to_cart_action" },
+        { "$ref": "#/$defs/run_cart_test_action" },
+        { "$ref": "#/$defs/run_checkout_start_test_action" },
+        { "$ref": "#/$defs/run_transactional_components_test_action" }
+      ]
+    },
+    "goto_action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "target", "risk"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "action": { "const": "goto" },
+        "target": { "$ref": "#/$defs/non_empty_string" },
+        "risk": { "$ref": "#/$defs/action_risk" },
+        "wait_until": {
+          "enum": ["commit", "dom_content_loaded", "load", "network_idle"]
+        }
+      }
+    },
+    "focus_action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "target", "risk"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "action": { "const": "focus" },
+        "target": { "$ref": "#/$defs/non_empty_string" },
+        "risk": { "$ref": "#/$defs/action_risk" }
+      }
+    },
+    "press_action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "key", "risk"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "action": { "const": "press" },
+        "key": { "$ref": "#/$defs/non_empty_string" },
+        "target": { "$ref": "#/$defs/non_empty_string" },
+        "risk": { "$ref": "#/$defs/action_risk" }
+      }
+    },
+    "press_repeatedly_action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "key", "max", "risk"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "action": { "const": "press_repeatedly" },
+        "key": { "$ref": "#/$defs/non_empty_string" },
+        "max": { "type": "integer", "minimum": 1, "maximum": 1000 },
+        "stop_when": { "$ref": "#/$defs/non_empty_string" },
+        "risk": { "$ref": "#/$defs/action_risk" }
+      }
+    },
+    "click_action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "target", "risk"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "action": { "const": "click" },
+        "target": { "$ref": "#/$defs/non_empty_string" },
+        "risk": { "$ref": "#/$defs/action_risk" }
+      }
+    },
+    "type_action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "target", "value_from", "risk"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "action": { "const": "type" },
+        "target": { "$ref": "#/$defs/non_empty_string" },
+        "value_from": { "$ref": "#/$defs/non_empty_string" },
+        "risk": { "$ref": "#/$defs/action_risk" }
+      }
+    },
+    "wait_action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "milliseconds", "risk"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "action": { "const": "wait" },
+        "milliseconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 60000
+        },
+        "risk": { "$ref": "#/$defs/action_risk" }
+      }
+    },
+    "wait_for_selector_action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "target", "state", "risk"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "action": { "const": "wait_for_selector" },
+        "target": { "$ref": "#/$defs/non_empty_string" },
+        "state": { "enum": ["attached", "detached", "visible", "hidden"] },
+        "timeout_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 120000
+        },
+        "risk": { "$ref": "#/$defs/action_risk" }
+      }
+    },
+    "capture_action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "evidence", "risk"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "action": { "const": "capture" },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/evidence_kind" }
+        },
+        "risk": { "$ref": "#/$defs/action_risk" }
+      }
+    },
+    "run_axe_action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "risk"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "action": { "const": "run_axe" },
+        "tags": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/non_empty_string" }
+        },
+        "rules": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/non_empty_string" }
+        },
+        "excluded_targets": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/non_empty_string" }
+        },
+        "risk": { "const": "safe" }
+      }
+    },
+    "run_dom_rules_action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "risk"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "action": { "const": "run_dom_rules" },
+        "risk": { "const": "safe" }
+      }
+    },
+    "capture_focus_action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "risk"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "action": { "const": "capture_focus" },
+        "risk": { "const": "safe" }
+      }
+    },
+    "capture_screen_reader_announcement_action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "risk"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "action": { "const": "capture_screen_reader_announcement" },
+        "risk": { "const": "safe" }
+      }
+    },
+    "capture_dom_action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "target", "risk"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "action": { "const": "capture_dom" },
+        "target": { "$ref": "#/$defs/non_empty_string" },
+        "risk": { "const": "safe" }
+      }
+    },
+    "capture_accessibility_tree_action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "risk"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "action": { "const": "capture_accessibility_tree" },
+        "target": { "$ref": "#/$defs/non_empty_string" },
+        "risk": { "const": "safe" }
+      }
+    },
+    "take_screenshot_action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "risk"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "action": { "const": "take_screenshot" },
+        "target": { "$ref": "#/$defs/non_empty_string" },
+        "full_page": { "type": "boolean" },
+        "risk": { "const": "safe" }
+      }
+    },
+    "start_dom_observation_action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "risk"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "action": { "const": "start_dom_observation" },
+        "target": { "$ref": "#/$defs/non_empty_string" },
+        "risk": { "const": "safe" }
+      }
+    },
+    "capture_dom_changes_action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "risk"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "action": { "const": "capture_dom_changes" },
+        "risk": { "const": "safe" }
+      }
+    },
+    "run_modal_focus_test_action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "action",
+        "trigger",
+        "modal",
+        "close",
+        "max_tab_steps",
+        "risk"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "action": { "const": "run_modal_focus_test" },
+        "trigger": { "$ref": "#/$defs/non_empty_string" },
+        "modal": { "$ref": "#/$defs/non_empty_string" },
+        "close": { "$ref": "#/$defs/non_empty_string" },
+        "max_tab_steps": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "repetitions": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "risk": { "$ref": "#/$defs/action_risk" }
+      }
+    },
+    "run_keyboard_navigation_test_action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "action",
+        "start",
+        "navigation",
+        "required_targets",
+        "max_tab_steps",
+        "risk"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "action": { "const": "run_keyboard_navigation_test" },
+        "start": { "$ref": "#/$defs/non_empty_string" },
+        "navigation": { "$ref": "#/$defs/non_empty_string" },
+        "required_targets": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/non_empty_string" }
+        },
+        "max_tab_steps": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "risk": { "$ref": "#/$defs/action_risk" }
+      }
+    },
+    "run_visible_focus_test_action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "target", "risk"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "action": { "const": "run_visible_focus_test" },
+        "target": { "$ref": "#/$defs/non_empty_string" },
+        "risk": { "const": "safe" }
+      }
+    },
+    "run_dynamic_content_test_action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "trigger", "content", "risk"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "action": { "const": "run_dynamic_content_test" },
+        "trigger": { "$ref": "#/$defs/non_empty_string" },
+        "content": { "$ref": "#/$defs/non_empty_string" },
+        "risk": { "$ref": "#/$defs/action_risk" }
+      }
+    },
+    "select_product_variants_action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "risk"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "action": { "const": "select_product_variants" },
+        "product_input": { "$ref": "#/$defs/identifier" },
+        "interaction_mode": { "enum": ["pointer", "keyboard"] },
+        "risk": { "$ref": "#/$defs/action_risk" }
+      }
+    },
+    "run_add_to_cart_action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "risk"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "action": { "const": "run_add_to_cart" },
+        "trigger": { "$ref": "#/$defs/non_empty_string" },
+        "cart": { "$ref": "#/$defs/non_empty_string" },
+        "feedback": { "$ref": "#/$defs/non_empty_string" },
+        "interaction_mode": { "enum": ["pointer", "keyboard"] },
+        "risk": { "$ref": "#/$defs/action_risk" }
+      }
+    },
+    "run_cart_test_action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "risk"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "action": { "const": "run_cart_test" },
+        "product_input": { "$ref": "#/$defs/identifier" },
+        "cart": { "$ref": "#/$defs/non_empty_string" },
+        "checkout": { "$ref": "#/$defs/non_empty_string" },
+        "interaction_mode": { "enum": ["pointer", "keyboard"] },
+        "risk": { "const": "safe" }
+      }
+    },
+    "run_checkout_start_test_action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "risk"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "action": { "const": "run_checkout_start_test" },
+        "checkout": { "$ref": "#/$defs/non_empty_string" },
+        "content": { "$ref": "#/$defs/non_empty_string" },
+        "interaction_mode": { "enum": ["pointer", "keyboard"] },
+        "risk": { "const": "safe" }
+      }
+    },
+    "run_transactional_components_test_action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "risk"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "action": { "const": "run_transactional_components_test" },
+        "max_components": { "type": "integer", "minimum": 1, "maximum": 50 },
+        "risk": { "const": "safe" }
+      }
+    },
+    "evidence_kind": {
+      "enum": [
+        "action",
+        "active_element",
+        "accessibility_tree",
+        "axe_results",
+        "bounding_box",
+        "computed_styles",
+        "dom_changes",
+        "dom_snippet",
+        "focus_sequence",
+        "modal_focus",
+        "screen_reader_announcement",
+        "screenshot",
+        "url",
+        "visible_interactive_elements"
+      ]
+    },
+    "evidence_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["collect"],
+      "properties": {
+        "collect": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/evidence_kind" }
+        },
+        "screenshot_policy": { "enum": ["never", "on_failure", "always"] }
+      }
+    },
+    "evaluator": {
+      "oneOf": [
+        { "$ref": "#/$defs/rule_evaluator" },
+        { "$ref": "#/$defs/llm_evaluator" },
+        { "$ref": "#/$defs/hybrid_evaluator" }
+      ]
+    },
+    "rule_assertion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": { "$ref": "#/$defs/identifier" },
+        "target": { "$ref": "#/$defs/non_empty_string" },
+        "expected": true
+      }
+    },
+    "rule_evaluator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "assertion"],
+      "properties": {
+        "type": { "const": "rule" },
+        "assertion": { "$ref": "#/$defs/rule_assertion" }
+      }
+    },
+    "llm_definition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["question", "allowed_results"],
+      "properties": {
+        "question": { "$ref": "#/$defs/non_empty_string" },
+        "allowed_results": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["pass", "fail", "inconclusive"] }
+        },
+        "pass_conditions": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/non_empty_string" }
+        },
+        "fail_examples": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/non_empty_string" }
+        }
+      }
+    },
+    "llm_evaluator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "question", "allowed_results"],
+      "properties": {
+        "type": { "const": "llm" },
+        "question": { "$ref": "#/$defs/non_empty_string" },
+        "allowed_results": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["pass", "fail", "inconclusive"] }
+        },
+        "pass_conditions": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/non_empty_string" }
+        },
+        "fail_examples": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/non_empty_string" }
+        }
+      }
+    },
+    "hybrid_llm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "question", "allowed_results"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "question": { "$ref": "#/$defs/non_empty_string" },
+        "allowed_results": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["pass", "fail", "inconclusive"] }
+        },
+        "only_when": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/non_empty_string" }
+        },
+        "pass_conditions": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/non_empty_string" }
+        },
+        "fail_examples": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/non_empty_string" }
+        }
+      }
+    },
+    "hybrid_evaluator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "deterministic", "llm"],
+      "properties": {
+        "type": { "const": "hybrid" },
+        "deterministic": { "$ref": "#/$defs/rule_evaluator" },
+        "llm": { "$ref": "#/$defs/hybrid_llm" }
+      }
+    }
+  }
+}

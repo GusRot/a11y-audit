@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://a11y-audit.local/schemas/project-issue-0.1.json",
+  "title": "Longitudinal accessibility issue",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "issue_id",
+    "project_id",
+    "workflow_status",
+    "fingerprints",
+    "first_seen_at",
+    "last_seen_at",
+    "first_seen_run_id",
+    "last_seen_run_id",
+    "observation_count",
+    "highest_observed_priority",
+    "latest_scientific_status",
+    "observations",
+    "comparable_absence_run_ids"
+  ],
+  "properties": {
+    "schema_version": { "const": "0.1" },
+    "issue_id": {
+      "type": "string",
+      "pattern": "^[A-Z0-9]+(?:-[A-Z0-9]+)*-A11Y-[0-9]{4,}$"
+    },
+    "project_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "workflow_status": {
+      "enum": [
+        "open",
+        "needs_review",
+        "not_observed",
+        "resolved",
+        "regressed",
+        "accepted_risk",
+        "false_positive"
+      ]
+    },
+    "fingerprints": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/fingerprint" }
+    },
+    "first_seen_at": { "type": "string", "format": "date-time" },
+    "last_seen_at": { "type": "string", "format": "date-time" },
+    "first_seen_run_id": { "$ref": "#/$defs/run_id" },
+    "last_seen_run_id": { "$ref": "#/$defs/run_id" },
+    "observation_count": { "type": "integer", "minimum": 1 },
+    "highest_observed_priority": {
+      "enum": ["critical", "high", "medium", "low"]
+    },
+    "latest_scientific_status": {
+      "enum": [
+        "confirmed_automated",
+        "confirmed_behavioral",
+        "ai_supported",
+        "requires_human_review",
+        "environment_blocked",
+        "out_of_scope",
+        "not_reproduced"
+      ]
+    },
+    "observations": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/observation" }
+    },
+    "comparable_absence_run_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/run_id" }
+    },
+    "engineering_effort": {
+      "enum": [1, 2, 3, 5, 8, 13, 21]
+    }
+  },
+  "$defs": {
+    "run_id": {
+      "type": "string",
+      "pattern": "^run_[A-Za-z0-9][A-Za-z0-9_-]{0,119}$"
+    },
+    "fingerprint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "value", "signals"],
+      "properties": {
+        "version": { "const": "0.1" },
+        "value": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+        "signals": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "detector_rules",
+            "origin",
+            "normalized_route",
+            "journey_stage",
+            "journey_state",
+            "component_name",
+            "component_role",
+            "structural_selector",
+            "ownership"
+          ],
+          "properties": {
+            "detector_rules": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "origin": { "type": "string", "minLength": 1 },
+            "normalized_route": { "type": "string", "minLength": 1 },
+            "journey_stage": { "type": "string", "minLength": 1 },
+            "journey_state": { "type": "string", "minLength": 1 },
+            "component_name": { "type": "string", "minLength": 1 },
+            "component_role": { "type": "string", "minLength": 1 },
+            "structural_selector": { "type": "string" },
+            "ownership": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "finding_id",
+        "observed_at",
+        "scientific_status",
+        "final_priority",
+        "evidence_ids",
+        "fingerprint_version",
+        "fingerprint_value"
+      ],
+      "properties": {
+        "run_id": { "$ref": "#/$defs/run_id" },
+        "finding_id": { "type": "string", "minLength": 1 },
+        "observed_at": { "type": "string", "format": "date-time" },
+        "scientific_status": {
+          "enum": [
+            "confirmed_automated",
+            "confirmed_behavioral",
+            "ai_supported",
+            "requires_human_review",
+            "environment_blocked",
+            "out_of_scope",
+            "not_reproduced"
+          ]
+        },
+        "final_priority": {
+          "enum": ["critical", "high", "medium", "low"]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "fingerprint_version": { "const": "0.1" },
+        "fingerprint_value": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Broken menu fixture</title>
+  </head>
+  <body>
+    <span id="start" tabindex="0">Keyboard start</span>
+    <nav id="main-navigation" aria-label="Main navigation">
+      <div
+        id="products"
+        role="button"
+        tabindex="0"
+        aria-expanded="false"
+        aria-controls="product-menu"
+      >
+        Products
+      </div>
+      <div id="product-menu" hidden>
+        <a id="category" href="#category">Shoes</a>
+      </div>
+    </nav>
+    <script>
+      const trigger = document.querySelector('#products');
+      const menu = document.querySelector('#product-menu');
+      trigger.addEventListener('click', () => {
+        trigger.setAttribute('aria-expanded', 'true');
+        menu.hidden = false;
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Accessible screen reader fixture</title>
+  </head>
+  <body>
+    <main>
+      <h1>Products</h1>
+      <h2>Featured product</h2>
+      <button id="action" aria-label="Add featured product to cart">
+        Add to cart
+      </button>
+      <p id="feedback" role="status"></p>
+    </main>
+    <script>
+      document.querySelector('#action').addEventListener('click', () => {
+        document.querySelector('#feedback').textContent =
+          'Featured product added to cart';
+      });
+    </script>
+  </body>
+</html>

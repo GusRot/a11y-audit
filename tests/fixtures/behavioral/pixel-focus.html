@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Pixel-only visible focus</title>
+    <style>
+      #target {
+        position: relative;
+        padding: 12px 20px;
+      }
+
+      #target:focus {
+        outline: none;
+      }
+
+      #target:focus::after {
+        position: absolute;
+        inset: 3px;
+        border: 3px dotted #b00020;
+        content: '';
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <button id="target">Continue</button>
+  </body>
+</html>

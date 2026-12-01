@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Accessible modal fixture</title>
+  </head>
+  <body>
+    <button id="open-modal">Open cart dialog</button>
+    <div
+      id="cart-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+      hidden
+    >
+      <h1 id="modal-title">Cart confirmation</h1>
+      <button id="close-modal">Close dialog</button>
+      <a href="#details" id="modal-details">View details</a>
+    </div>
+    <script>
+      const trigger = document.querySelector('#open-modal');
+      const modal = document.querySelector('#cart-modal');
+      const close = document.querySelector('#close-modal');
+      const details = document.querySelector('#modal-details');
+      trigger.addEventListener('click', () => {
+        modal.hidden = false;
+        close.focus();
+      });
+      modal.addEventListener('keydown', (event) => {
+        if (event.key !== 'Tab') return;
+        if (!event.shiftKey && document.activeElement === details) {
+          event.preventDefault();
+          close.focus();
+        } else if (event.shiftKey && document.activeElement === close) {
+          event.preventDefault();
+          details.focus();
+        }
+      });
+      close.addEventListener('click', () => {
+        modal.hidden = true;
+        trigger.focus();
+      });
+    </script>
+  </body>
+</html>

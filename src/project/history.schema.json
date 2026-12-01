@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://a11y-audit.local/schemas/project-history-event.schema.json",
+  "oneOf": [
+    { "$ref": "#/$defs/observation" },
+    { "$ref": "#/$defs/transition" },
+    { "$ref": "#/$defs/effort" }
+  ],
+  "$defs": {
+    "base": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "event_id",
+        "project_id",
+        "issue_id",
+        "run_id",
+        "occurred_at",
+        "actor",
+        "reason",
+        "type"
+      ],
+      "properties": {
+        "schema_version": { "const": "0.1" },
+        "event_id": { "type": "string", "format": "uuid" },
+        "project_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "issue_id": {
+          "type": "string",
+          "pattern": "^[A-Z0-9]+(?:-[A-Z0-9]+)*-A11Y-[0-9]{4,}$"
+        },
+        "run_id": {
+          "type": "string",
+          "pattern": "^run_[A-Za-z0-9][A-Za-z0-9_-]{0,119}$"
+        },
+        "occurred_at": { "type": "string", "format": "date-time" },
+        "actor": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "id"],
+          "properties": {
+            "type": { "enum": ["system", "user"] },
+            "id": { "type": "string", "minLength": 1, "maxLength": 160 }
+          }
+        },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "type": {
+          "enum": [
+            "issue_observed",
+            "workflow_transition",
+            "engineering_effort_changed"
+          ]
+        }
+      }
+    },
+    "observation": {
+      "allOf": [
+        { "$ref": "#/$defs/base" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schema_version",
+            "event_id",
+            "project_id",
+            "issue_id",
+            "run_id",
+            "occurred_at",
+            "actor",
+            "reason",
+            "type",
+            "finding_id",
+            "fingerprint_version",
+            "fingerprint_value"
+          ],
+          "properties": {
+            "schema_version": true,
+            "event_id": true,
+            "project_id": true,
+            "issue_id": true,
+            "run_id": true,
+            "occurred_at": true,
+            "actor": true,
+            "reason": true,
+            "type": { "const": "issue_observed" },
+            "finding_id": { "type": "string", "minLength": 1 },
+            "fingerprint_version": { "type": "string", "minLength": 1 },
+            "fingerprint_value": {
+              "type": "string",
+              "pattern": "^sha256:[a-f0-9]{64}$"
+            }
+          }
+        }
+      ]
+    },
+    "transition": {
+      "allOf": [
+        { "$ref": "#/$defs/base" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schema_version",
+            "event_id",
+            "project_id",
+            "issue_id",
+            "run_id",
+            "occurred_at",
+            "actor",
+            "reason",
+            "type",
+            "from",
+            "to"
+          ],
+          "properties": {
+            "schema_version": true,
+            "event_id": true,
+            "project_id": true,
+            "issue_id": true,
+            "run_id": true,
+            "occurred_at": true,
+            "actor": true,
+            "reason": true,
+            "type": { "const": "workflow_transition" },
+            "from": { "$ref": "#/$defs/workflowStatus" },
+            "to": { "$ref": "#/$defs/workflowStatus" }
+          }
+        }
+      ]
+    },
+    "effort": {
+      "allOf": [
+        { "$ref": "#/$defs/base" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schema_version",
+            "event_id",
+            "project_id",
+            "issue_id",
+            "run_id",
+            "occurred_at",
+            "actor",
+            "reason",
+            "type",
+            "from",
+            "to"
+          ],
+          "properties": {
+            "schema_version": true,
+            "event_id": true,
+            "project_id": true,
+            "issue_id": true,
+            "run_id": true,
+            "occurred_at": true,
+            "actor": true,
+            "reason": true,
+            "type": { "const": "engineering_effort_changed" },
+            "from": {
+              "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/effortValue" }]
+            },
+            "to": { "$ref": "#/$defs/effortValue" }
+          }
+        }
+      ]
+    },
+    "effortValue": { "enum": [1, 2, 3, 5, 8, 13, 21] },
+    "workflowStatus": {
+      "enum": [
+        "open",
+        "needs_review",
+        "not_observed",
+        "resolved",
+        "regressed",
+        "accepted_risk",
+        "false_positive"
+      ]
+    }
+  }
+}

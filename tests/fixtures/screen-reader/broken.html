@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Broken screen reader fixture</title>
+    <style>
+      #action::before {
+        content: 'Add to cart';
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Products</h1>
+      <h3>Featured product</h3>
+      <span id="action" role="button" tabindex="0"></span>
+      <p id="feedback"></p>
+    </main>
+    <script>
+      document.querySelector('#action').addEventListener('click', () => {
+        document.querySelector('#feedback').textContent =
+          'Featured product added to cart';
+      });
+    </script>
+  </body>
+</html>

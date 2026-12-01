@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "lighthouseVersion",
+    "fetchTime",
+    "requestedUrl",
+    "finalDisplayedUrl",
+    "categories",
+    "audits"
+  ],
+  "properties": {
+    "lighthouseVersion": { "type": "string", "minLength": 1 },
+    "fetchTime": { "type": "string", "minLength": 1 },
+    "requestedUrl": { "type": "string", "minLength": 1 },
+    "finalDisplayedUrl": { "type": "string", "minLength": 1 },
+    "categories": {
+      "type": "object",
+      "required": ["accessibility"],
+      "properties": {
+        "accessibility": {
+          "type": "object",
+          "required": ["score", "auditRefs"],
+          "properties": {
+            "score": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+            "auditRefs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["id"],
+                "properties": { "id": { "type": "string", "minLength": 1 } },
+                "additionalProperties": true
+              }
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "audits": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["id", "title", "score", "scoreDisplayMode"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "title": { "type": "string", "minLength": 1 },
+          "score": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+          "scoreDisplayMode": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,251 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://a11y-audit.dev/schemas/evidence/0.1",
+  "title": "Accessibility audit evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "kind",
+    "source",
+    "captured_at",
+    "run_id",
+    "test_id",
+    "page",
+    "action",
+    "artifacts",
+    "redaction"
+  ],
+  "anyOf": [
+    {
+      "required": ["inline_data"],
+      "properties": { "inline_data": true }
+    },
+    { "properties": { "artifacts": { "type": "array", "minItems": 1 } } }
+  ],
+  "properties": {
+    "schema_version": { "const": "0.1" },
+    "id": { "$ref": "#/$defs/identifier" },
+    "kind": { "$ref": "#/$defs/evidence_kind" },
+    "source": { "$ref": "#/$defs/source" },
+    "captured_at": { "type": "string", "format": "date-time-utc" },
+    "run_id": { "$ref": "#/$defs/identifier" },
+    "test_id": { "$ref": "#/$defs/identifier" },
+    "page": { "$ref": "#/$defs/page" },
+    "action": { "$ref": "#/$defs/action" },
+    "transition": { "$ref": "#/$defs/transition" },
+    "categories": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/accessibility_category" }
+    },
+    "artifacts": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/artifact" }
+    },
+    "inline_data": { "$ref": "#/$defs/json_value" },
+    "redaction": { "$ref": "#/$defs/redaction" }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "non_empty_string": { "type": "string", "minLength": 1 },
+    "evidence_kind": {
+      "enum": [
+        "action",
+        "active_element",
+        "accessibility_tree",
+        "axe_results",
+        "bounding_box",
+        "computed_styles",
+        "dom_changes",
+        "dom_snippet",
+        "focus_sequence",
+        "modal_focus",
+        "screen_reader_announcement",
+        "screenshot",
+        "url",
+        "visible_interactive_elements"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "enum": [
+            "browser",
+            "axe",
+            "lighthouse",
+            "deterministic_rule",
+            "ai",
+            "human"
+          ]
+        },
+        "tool": { "$ref": "#/$defs/non_empty_string" },
+        "version": { "$ref": "#/$defs/non_empty_string" }
+      },
+      "dependentRequired": { "version": ["tool"] }
+    },
+    "page": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "url", "journey_stage"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "url": { "$ref": "#/$defs/non_empty_string" },
+        "journey_stage": {
+          "enum": [
+            "homepage",
+            "navigation_or_search",
+            "product_listing",
+            "product_detail",
+            "add_to_cart",
+            "cart",
+            "checkout_start"
+          ]
+        },
+        "state": { "$ref": "#/$defs/non_empty_string" }
+      }
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sequence", "type"],
+      "properties": {
+        "sequence": { "type": "integer", "minimum": 0 },
+        "type": {
+          "enum": [
+            "goto",
+            "focus",
+            "press",
+            "press_repeatedly",
+            "click",
+            "type",
+            "wait",
+            "wait_for_selector",
+            "capture",
+            "run_axe",
+            "run_dom_rules",
+            "capture_focus",
+            "capture_screen_reader_announcement",
+            "capture_dom",
+            "capture_accessibility_tree",
+            "take_screenshot",
+            "start_dom_observation",
+            "capture_dom_changes",
+            "run_modal_focus_test",
+            "run_keyboard_navigation_test",
+            "run_visible_focus_test",
+            "run_dynamic_content_test",
+            "select_product_variants",
+            "run_add_to_cart",
+            "run_cart_test",
+            "run_checkout_start_test",
+            "run_transactional_components_test"
+          ]
+        },
+        "id": { "$ref": "#/$defs/identifier" }
+      }
+    },
+    "transition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "sequence", "from_stage", "to_stage"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "sequence": { "type": "integer", "minimum": 1 },
+        "from_stage": { "$ref": "#/$defs/journey_stage" },
+        "to_stage": { "$ref": "#/$defs/journey_stage" }
+      }
+    },
+    "journey_stage": {
+      "enum": [
+        "homepage",
+        "navigation_or_search",
+        "product_listing",
+        "product_detail",
+        "add_to_cart",
+        "cart",
+        "checkout_start"
+      ]
+    },
+    "accessibility_category": {
+      "enum": [
+        "keyboard_navigation",
+        "focus_visible",
+        "dynamic_content",
+        "color_contrast",
+        "semantic_labeling"
+      ]
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "path", "media_type"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "kind": { "enum": ["json", "html", "image", "text"] },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?!/)(?![A-Za-z]:/)(?![A-Za-z][A-Za-z0-9+.-]*:)(?!.*(^|/)\\.\\.(/|$))(?!.*\\\\).+$"
+        },
+        "media_type": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9!#$&^_.+-]+/[A-Za-z0-9!#$&^_.+-]+$"
+        },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "bytes": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "redaction": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status"],
+          "properties": { "status": { "const": "not_required" } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "removed_fields"],
+          "properties": {
+            "status": { "const": "applied" },
+            "removed_fields": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "$ref": "#/$defs/non_empty_string" }
+            }
+          }
+        }
+      ]
+    },
+    "json_value": {
+      "oneOf": [
+        { "type": "null" },
+        { "type": "boolean" },
+        { "type": "number" },
+        { "type": "string" },
+        {
+          "type": "array",
+          "items": { "$ref": "#/$defs/json_value" }
+        },
+        {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/json_value" }
+        }
+      ]
+    }
+  }
+}

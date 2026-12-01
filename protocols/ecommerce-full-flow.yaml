@@ -1,0 +1,111 @@
+protocol:
+  id: ecommerce-full-flow
+  version: '0.1'
+  name: Safe full ecommerce journey
+  description: Discovers an available product and audits the journey through checkout start.
+  scope:
+    platform: web
+    viewport: { kind: desktop, width: 1440, height: 900 }
+    domain: ecommerce
+  standard: { name: WCAG, version: '2.1', target: AA }
+  research_basis:
+    artifact: priority_accessibility_verification_guide
+    version: '0.1'
+
+journey:
+  id: discovered-purchase-flow
+  inputs:
+    homepage: { source: environment, variable: AUDIT_BASE_URL, required: true }
+  stages:
+    - homepage
+    - navigation_or_search
+    - product_listing
+    - product_detail
+    - add_to_cart
+    - cart
+    - checkout_start
+  stop_before: [place_order, confirm_purchase, submit_payment]
+
+tests:
+  - id: safe-flow-through-cart
+    category: dynamic_content
+    research_priority: high
+    wcag: ['1.3.1', '2.1.1', '2.4.3', '2.4.7', '3.3.2', '4.1.2']
+    objective: Audit the homepage, discover and configure a product, validate cart feedback, and inspect the cart before the checkout boundary.
+    executor:
+      type: scripted_browser
+      actions:
+        - { action: goto, target: homepage, risk: safe }
+        - { action: run_axe, risk: safe }
+        - { action: run_dom_rules, risk: safe }
+        - {
+            action: select_product_variants,
+            interaction_mode: keyboard,
+            risk: safe,
+          }
+        - { action: run_visible_focus_test, target: add_to_cart, risk: safe }
+        - { action: run_axe, risk: safe }
+        - { action: run_dom_rules, risk: safe }
+        - { action: run_add_to_cart, interaction_mode: keyboard, risk: safe }
+        - {
+            action: run_cart_test,
+            cart: main,
+            interaction_mode: keyboard,
+            risk: safe,
+          }
+        - {
+            action: run_visible_focus_test,
+            target: 'input[type="number"]:visible',
+            risk: safe,
+          }
+        - {
+            action: run_transactional_components_test,
+            max_components: 12,
+            risk: safe,
+          }
+        - { action: run_axe, risk: safe }
+        - { action: run_dom_rules, risk: safe }
+    evidence:
+      collect:
+        - axe_results
+        - computed_styles
+        - dom_changes
+        - visible_interactive_elements
+      screenshot_policy: on_failure
+    evaluator:
+      type: rule
+      assertion: { type: safe_journey_completed }
+
+  - id: safe-checkout-start
+    category: dynamic_content
+    research_priority: high
+    wcag: ['1.3.1', '2.1.1', '2.4.3', '2.4.7', '3.3.2', '4.1.2']
+    objective: Continue the preserved browser session only to the first checkout step and audit the reached state without submitting an order.
+    executor:
+      type: scripted_browser
+      actions:
+        - {
+            action: run_checkout_start_test,
+            content: main,
+            interaction_mode: keyboard,
+            risk: safe,
+          }
+        - {
+            action: run_visible_focus_test,
+            target: 'main input:visible',
+            risk: safe,
+          }
+        - { action: run_axe, risk: safe }
+        - { action: run_dom_rules, risk: safe }
+        - { action: capture_dom, target: main, risk: safe }
+    evidence:
+      collect:
+        - axe_results
+        - computed_styles
+        - dom_changes
+        - visible_interactive_elements
+        - dom_snippet
+      screenshot_policy: on_failure
+    evaluator:
+      type: rule
+      assertion: { type: safe_journey_completed }

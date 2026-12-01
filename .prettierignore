@@ -1,0 +1,9 @@
+dist/
+node_modules/
+runs/
+test-results/
+playwright-report/
+package-lock.json
+
+# Preserved long-form source specification; keep its original formatting.
+docs/archive/product-detailed.md

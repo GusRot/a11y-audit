@@ -1,0 +1,33 @@
+protocol:
+  id: local-mvp-demo
+  version: '0.1'
+  name: Local MVP demonstration
+  scope:
+    platform: web
+    viewport: { kind: desktop, width: 1280, height: 720 }
+    domain: ecommerce
+  standard: { name: WCAG, version: '2.1', target: AA }
+  research_basis:
+    artifact: priority_accessibility_verification_guide
+    version: '0.1'
+journey:
+  id: local-demo
+  inputs:
+    homepage: { source: environment, variable: AUDIT_BASE_URL, required: true }
+  stages: [homepage]
+  stop_before: [place_order, confirm_purchase, submit_payment]
+tests:
+  - id: demo-semantic-labeling
+    category: semantic_labeling
+    research_priority: high
+    wcag: ['1.1.1', '4.1.2']
+    objective: Detect an unnamed control in the local fixture.
+    executor:
+      type: scripted_browser
+      actions:
+        - { action: goto, target: homepage, risk: safe }
+        - { action: run_axe, risk: safe }
+    evidence: { collect: [axe_results, dom_snippet] }
+    evaluator:
+      type: rule
+      assertion: { type: automated_results_evaluated }

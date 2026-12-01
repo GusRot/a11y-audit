@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Broken live region</title>
+  </head>
+  <body>
+    <button id="update">Add to cart</button>
+    <p id="status">Cart empty</p>
+    <script>
+      document
+        .querySelector('#update')
+        .addEventListener(
+          'click',
+          () => (document.querySelector('#status').textContent = 'Item added'),
+        );
+    </script>
+  </body>
+</html>

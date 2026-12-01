@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <body>
+    <button
+      id="shopMenuTrigger"
+      aria-haspopup="menu"
+      aria-controls="shopMenu"
+      aria-expanded="false"
+      onclick="
+        shopMenu.hidden = false;
+        this.setAttribute('aria-expanded', 'true');
+      "
+      onkeydown="
+        if (event.key === 'ArrowDown' && !shopMenu.hidden) {
+          event.preventDefault();
+          shopMenu.querySelector('a').focus();
+        }
+      "
+    >
+      Shop menu
+    </button>
+    <nav id="shopMenu" role="menu" hidden>
+      <a role="menuitem" href="#product">Products</a>
+    </nav>
+    <main>
+      <a
+        href="#product"
+        onclick="
+          event.preventDefault();
+          product.hidden = false;
+        "
+        >Trail shoe</a
+      >
+      <article id="product" hidden>
+        <h1>Trail shoe</h1>
+        <label
+          >Color
+          <select required>
+            <option value="">Choose</option>
+            <option value="blue">Blue</option>
+          </select>
+        </label>
+        <label
+          ><input type="radio" name="size" value="medium" required />
+          Medium</label
+        >
+        <button
+          onclick="
+            cart.hidden = false;
+            checkout.hidden = true;
+            cartStatus.textContent = 'Trail shoe added';
+            cartLink.textContent = 'Cart 1';
+          "
+        >
+          Add to cart
+        </button>
+      </article>
+    </main>
+    <a id="cartLink" href="#cart">Cart 0</a>
+    <p id="cartStatus" role="status"></p>
+    <section id="cart" aria-label="Cart" hidden>
+      <h2>Trail shoe</h2>
+      <label>Quantity <input type="number" value="1" /></label>
+      <span>R$ 399,90</span>
+      <button>Remove item</button>
+      <a href="#checkout" onclick="checkout.hidden = false">Checkout</a>
+    </section>
+    <main id="checkout" aria-label="Checkout" hidden>
+      <h1>Checkout</h1>
+      <form
+        onsubmit="
+          event.preventDefault();
+          document.body.dataset.purchaseSubmitted = 'true';
+        "
+      >
+        <label>Address <input autocomplete="street-address" /></label
+        ><button type="submit">Place order</button>
+      </form>
+    </main>
+    <script>
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !shopMenu.hidden) {
+          shopMenu.hidden = true;
+          shopMenuTrigger.setAttribute('aria-expanded', 'false');
+          shopMenuTrigger.focus();
+        }
+      });
+    </script>
+  </body>
+</html>

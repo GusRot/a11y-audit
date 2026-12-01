@@ -1,0 +1,69 @@
+{
+  "name": "a11y-audit",
+  "version": "1.1.0",
+  "private": true,
+  "author": "Gustavo Lira Rotta",
+  "contributors": [
+    "Jean Mário Moreira de Lima"
+  ],
+  "type": "module",
+  "bin": {
+    "a11y-audit": "./dist/cli/run.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm test",
+    "dev": "npm run build --silent && node dist/cli/run.js",
+    "demo": "node scripts/demo.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "install:browsers": "playwright install chromium",
+    "lint": "eslint .",
+    "report:serve": "node scripts/serve-report.mjs",
+    "release:inspect": "node scripts/inspect-release.mjs",
+    "start": "node dist/cli/run.js",
+    "test": "vitest run --passWithNoTests",
+    "test:diagnose": "vitest run --reporter=default --reporter=./tests/support/observability/reporter.ts --reporter=hanging-process",
+    "test:openai:real": "npm run build --silent && node dist/cli/openai-real-smoke.js",
+    "test:openai:evaluation-set": "npm run build --silent && node dist/cli/openai-real-evaluation-set.js",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "verify:dist": "node dist/cli/run.js --version"
+  },
+  "keywords": [
+    "accessibility",
+    "playwright",
+    "axe-core",
+    "ecommerce",
+    "wcag"
+  ],
+  "license": "UNLICENSED",
+  "description": "Plataforma de auditoria de acessibilidade para jornadas de e-commerce, com evidências rastreáveis e avaliação contextual opcional.",
+  "engines": {
+    "node": ">=22.19"
+  },
+  "dependencies": {
+    "@axe-core/playwright": "^4.13.0",
+    "@guidepup/virtual-screen-reader": "^0.32.1",
+    "@playwright/test": "^1.62.1",
+    "ajv": "^8.20.0",
+    "axe-core": "^4.13.0",
+    "chrome-launcher": "^1.2.1",
+    "commander": "^15.0.0",
+    "lighthouse": "^13.4.1",
+    "playwright": "^1.62.1",
+    "pngjs": "^7.0.0",
+    "yaml": "^2.9.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.2.0",
+    "@types/pngjs": "^6.0.5",
+    "eslint": "^10.9.0",
+    "prettier": "^3.9.6",
+    "tsx": "^4.23.12",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.67.0",
+    "vitest": "^4.1.11"
+  }
+}

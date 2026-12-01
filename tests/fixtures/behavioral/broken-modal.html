@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Broken modal fixture</title>
+  </head>
+  <body>
+    <button id="open-modal">Open cart dialog</button>
+    <div id="cart-modal" role="dialog" aria-labelledby="modal-title" hidden>
+      <h1 id="modal-title">Cart confirmation</h1>
+      <button id="close-modal">Close dialog</button>
+      <a href="#details" id="modal-details">View details</a>
+    </div>
+    <button id="background-action">Background action</button>
+    <script>
+      const trigger = document.querySelector('#open-modal');
+      const modal = document.querySelector('#cart-modal');
+      const close = document.querySelector('#close-modal');
+      trigger.addEventListener('click', () => {
+        modal.hidden = false;
+      });
+      close.addEventListener('click', () => {
+        modal.hidden = true;
+      });
+    </script>
+  </body>
+</html>
